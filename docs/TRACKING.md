@@ -28,7 +28,7 @@
 - [x] Logic & interconnection inventory
 - [x] Architecture plan (NestJS)
 - [x] Git repo initialized
-- [ ] GitHub remote pushed (see below if pending)
+- [ ] GitHub remote pushed — see [GITHUB_SETUP.md](./GITHUB_SETUP.md) (repo must be created on GitHub first)
 
 ### Backend (pending)
 - [ ] NestJS scaffold + Drizzle schema
