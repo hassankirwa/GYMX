@@ -13,7 +13,9 @@ GYMX is a **multi-location gym management platform** for operators running facil
 - **Member mobile app** — discover clubs, book classes, memberships, QR access, rewards, store
 - **Unified backend (planned)** — NestJS, one PostgreSQL, JWT, real-time staff workflows
 
-Product briefs reference **Alpha Fit at Kenya Harlequins Rugby Club (Ngong Road)** as a flagship-style deployment. Mobile prototype uses **Westlands** and **Kilimani** club slugs.
+**Primary reference customer:** [Alpha Fit](https://nairobionline.com/articles/top-5-fitness-gyms-in-nairobi/) at **Kenya Harlequins Rugby Club, Ngong Road** — see full spec in [ALPHA-FIT-PRODUCT-SPEC.md](./ALPHA-FIT-PRODUCT-SPEC.md) and [ALPHA-FIT-WORKFLOWS.md](./ALPHA-FIT-WORKFLOWS.md).
+
+Mobile prototype uses **Westlands** and **Kilimani** as fictional GYMX multi-club slugs; production target should align with **Harlequins HQ** (+ optional express locations).
 
 ---
 
@@ -63,7 +65,7 @@ When consolidating to NestJS, standardize on **Kenya facilities**:
 |------|--------------|----------|------------------|
 | `westlands` | GYMX Westlands | Muthangari Drive, Nairobi | Mobile `gymx.ts` |
 | `kilimani` | GYMX Kilimani | Argwings Kodhek Rd, Nairobi | Mobile `gymx.ts` |
-| `harlequins` | GYMX Harlequins | Kenya Harlequins RFC, Ngong Road | Product briefs / Alpha Fit style |
+| `harlequins` | Alpha Fit HQ | Kenya Harlequins RFC, Ngong Road | **Primary client reference** — see Alpha Fit spec |
 | *(future)* | Additional clubs | Karen, Upper Hill, etc. | TBD |
 
 Admin seed data (US cities: New York, Chicago, Austin) is **legacy demo data** — replace during migration.

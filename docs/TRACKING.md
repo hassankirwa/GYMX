@@ -27,6 +27,7 @@
 - [x] Project context (Kenya market)
 - [x] Logic & interconnection inventory
 - [x] Architecture plan (NestJS)
+- [x] Alpha Fit product spec & workflows (client pitch reference)
 - [x] Git repo initialized
 - [ ] GitHub remote pushed — see [GITHUB_SETUP.md](./GITHUB_SETUP.md) (repo must be created on GitHub first)
 
@@ -53,9 +54,12 @@
 ### 2026-08-25
 - Chose **TypeScript NestJS** over Laravel for unified backend
 - Chose **clean REST + JWT** (no compatibility shim for `/records/{kind}`)
-- Chose **Kenya slugs** (westlands, kilimani) as canonical facility IDs
+- Chose **Kenya slugs** (westlands, kilimani, harlequins) as canonical facility IDs
 - Captured full logic inventory before any legacy file deletion
 - Unified git repo `GYMX` under github.com/hassankirwa
+- Added **Alpha Fit @ Harlequins** as primary reference customer — full pitch spec in `ALPHA-FIT-*.md`
+- Key integrations to evaluate: **Virtuagym** (existing booking), **M-Pesa Daraja**, Africa's Talking SMS
+- Pricing reference: Unlimited ~KES 12,000/mo, Corporate ~KES 9,500, drop-in specialty KES 2,500
 
 ---
 
@@ -75,9 +79,11 @@
 
 | Field | Value |
 |-------|-------|
-| Operator / brand | |
-| Primary facility | |
-| Address | |
+| Operator / brand | Alpha Fit Ltd |
+| Primary facility | Kenya Harlequins Rugby Club, Ngong Road |
+| Address | Ngong Road, Nairobi |
+| Phone | 07 488 14 070 |
+| Email | info@alphafit-ltd.com |
 | M-Pesa paybill / till | |
 | Typical monthly membership (KES) | |
 | Class types offered | |

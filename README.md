@@ -13,10 +13,12 @@ Unified fitness platform for multi-location gym operations in Kenya — admin po
 
 ## Documentation (read first)
 
-1. **[docs/PROJECT-CONTEXT.md](docs/PROJECT-CONTEXT.md)** — Kenya market, product vision, competitive landscape
-2. **[docs/LOGIC-AND-INTERCONNECTIONS.md](docs/LOGIC-AND-INTERCONNECTIONS.md)** — How the current system works (preserve before deleting legacy APIs)
-3. **[docs/ARCHITECTURE-PLAN.md](docs/ARCHITECTURE-PLAN.md)** — NestJS migration plan (locked decisions)
-4. **[docs/TRACKING.md](docs/TRACKING.md)** — Your notes, checkpoints, corrections (edit anytime)
+1. **[docs/ALPHA-FIT-PRODUCT-SPEC.md](docs/ALPHA-FIT-PRODUCT-SPEC.md)** — Alpha Fit client pitch (features, screens, gap analysis)
+2. **[docs/ALPHA-FIT-WORKFLOWS.md](docs/ALPHA-FIT-WORKFLOWS.md)** — Wireframes, flowcharts, NestJS event catalog
+3. **[docs/PROJECT-CONTEXT.md](docs/PROJECT-CONTEXT.md)** — Kenya market, competitive landscape
+4. **[docs/LOGIC-AND-INTERCONNECTIONS.md](docs/LOGIC-AND-INTERCONNECTIONS.md)** — Current prototype logic (preserve before deleting APIs)
+5. **[docs/ARCHITECTURE-PLAN.md](docs/ARCHITECTURE-PLAN.md)** — NestJS migration plan
+6. **[docs/TRACKING.md](docs/TRACKING.md)** — Your notes and corrections (edit anytime)
 
 ## Current state
 
