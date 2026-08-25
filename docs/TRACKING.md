@@ -29,7 +29,7 @@
 - [x] Architecture plan (NestJS)
 - [x] Alpha Fit product spec & workflows (client pitch reference)
 - [x] Git repo initialized
-- [ ] GitHub remote pushed — see [GITHUB_SETUP.md](./GITHUB_SETUP.md) (repo must be created on GitHub first)
+- [x] GitHub remote pushed — https://github.com/hassankirwa/GYMX
 
 ### Backend (pending)
 - [ ] NestJS scaffold + Drizzle schema

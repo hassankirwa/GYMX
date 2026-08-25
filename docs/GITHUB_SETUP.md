@@ -3,7 +3,28 @@
 Local git is initialized and the initial commit is on branch `main`.  
 The remote `https://github.com/hassankirwa/GYMX` does **not** exist yet — create it, then push.
 
-## Option A — GitHub website (easiest)
+## Troubleshooting: HTTP 408 timeout on push
+
+If you see `RPC failed; HTTP 408` or `the remote end hung up unexpectedly` on a slow connection, retry with HTTP/1.1 and a longer timeout (does not change global git config):
+
+```bash
+cd C:\Users\hassan.kirwa\Documents\GYMX
+git -c http.version=HTTP/1.1 \
+    -c http.postBuffer=524288000 \
+    -c http.lowSpeedLimit=1000 \
+    -c http.lowSpeedTime=600 \
+    push -u origin main
+```
+
+Other options:
+
+- **SSH (recommended long-term):** Add an SSH key to GitHub, then  
+  `git remote set-url origin git@github.com:hassankirwa/GYMX.git`
+- **SSH over port 443** (if port 22 blocked):  
+  `git remote set-url origin ssh://git@ssh.github.com:443/hassankirwa/GYMX.git`
+- Retry on a faster network (first push is ~5–6 MB including screenshots)
+
+---
 
 1. Open [github.com/new](https://github.com/new)
 2. Repository name: **GYMX**
