@@ -16,7 +16,7 @@ export default function MembershipScreen() {
 }
 
 const styles = {
-  memberCard: { borderRadius: 21, padding: 19, marginBottom: 12 },
+  memberCard: { borderRadius: 5, padding: 19, marginBottom: 12 },
   memberTop: { flexDirection: 'row' as const, justifyContent: 'space-between' as const },
   memberOverline: { fontSize: 10, fontWeight: '800' as const, letterSpacing: 1.1 },
   memberPlan: { fontSize: 23, fontWeight: '700' as const, marginTop: 16 },
@@ -28,8 +28,8 @@ const styles = {
   memberPeriod: { fontSize: 10, fontWeight: '400' as const },
   manage: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 4, marginTop: 16 },
   manageText: { fontSize: 11, fontWeight: '700' as const },
-  paymentRow: { minHeight: 72, borderRadius: 17, borderWidth: 1, padding: 12, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, marginBottom: 9 },
-  paymentIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center' as const, justifyContent: 'center' as const },
+  paymentRow: { minHeight: 72, borderRadius: 5, borderWidth: 1, padding: 12, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, marginBottom: 9 },
+  paymentIcon: { width: 38, height: 38, borderRadius: 5, alignItems: 'center' as const, justifyContent: 'center' as const },
   paymentTitle: { fontSize: 13, fontWeight: '700' as const },
   paymentMeta: { fontSize: 10, marginTop: 4 },
   paymentAmount: { fontSize: 12, fontWeight: '700' as const },

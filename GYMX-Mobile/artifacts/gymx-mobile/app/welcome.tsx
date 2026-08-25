@@ -13,9 +13,9 @@ export default function WelcomeScreen() {
         <View style={styles.heroShade} />
         <View style={styles.heroCopy}>
           <Text style={[styles.wordmark, { color: colors.primary }]}>GYMX</Text>
-          <Text style={[styles.kicker, { color: colors.primary }]}>YOUR LOCAL FITNESS MARKETPLACE</Text>
-          <Text style={styles.title}>Find a gym that fits your life.</Text>
-          <Text style={styles.detail}>Discover clubs near you, compare their offerings, and book your next reason to move.</Text>
+          <Text style={[styles.kicker, { color: colors.primary }]}>NAIROBI CLUBS</Text>
+          <Text style={styles.title}>Book classes at Westlands, Kilimani, and Harlequins.</Text>
+          <Text style={styles.detail}>Compare plans, pay with M-Pesa, and keep your QR pass in one app.</Text>
         </View>
       </ImageBackground>
       <View style={styles.body}>
@@ -46,7 +46,7 @@ const styles = {
   detail: { color: 'rgba(255,255,255,0.76)', fontSize: 14, lineHeight: 21, marginTop: 11, maxWidth: 330 },
   body: { padding: 20, flex: 1, justifyContent: 'center' as const },
   promiseRow: { flexDirection: 'row' as const, gap: 12, marginBottom: 18 },
-  promiseIcon: { width: 40, height: 40, borderRadius: 13, justifyContent: 'center' as const, alignItems: 'center' as const },
+  promiseIcon: { width: 40, height: 40, borderRadius: 5, justifyContent: 'center' as const, alignItems: 'center' as const },
   promiseCopy: { flex: 1 },
   promiseTitle: { fontSize: 14, fontWeight: '700' as const },
   promiseDetail: { fontSize: 12, lineHeight: 17, marginTop: 4 },

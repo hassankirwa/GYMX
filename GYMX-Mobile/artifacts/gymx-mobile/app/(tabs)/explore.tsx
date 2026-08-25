@@ -7,7 +7,7 @@ import { useGymx } from '@/context/GymxContext';
 import { useColors } from '@/hooks/useColors';
 
 const goals = ['Get stronger', 'Move better', 'Meet my people', 'Just browse'] as const;
-const filters = ['Local clubs', 'This week', 'Under €20', 'Saved offers'] as const;
+const filters = ['Local clubs', 'This week', 'Under KES 2,000', 'Saved offers'] as const;
 type Goal = typeof goals[number];
 type Filter = typeof filters[number] | null;
 
@@ -27,7 +27,7 @@ export default function ExploreScreen() {
     const searchText = `${offer.title} ${offer.detail} ${offer.hostName} ${offer.role} ${offer.clubName}`.toLowerCase();
     const matchesSearch = !normalizedQuery || searchText.includes(normalizedQuery);
     const matchesGoal = filter === 'Saved offers' || goal === 'Just browse' || offer.goals.includes(goal);
-    const matchesFilter = !filter || filter === 'Local clubs' || filter === 'This week' || (filter === 'Under €20' && Number.parseFloat(offer.price.replace('€', '')) < 20) || (filter === 'Saved offers' && savedOffers.includes(offer.id));
+    const matchesFilter = !filter || filter === 'Local clubs' || filter === 'This week' || (filter === 'Under KES 2,000' && Number.parseFloat(offer.price.replace('KES ', '').replace(',', '')) < 2000) || (filter === 'Saved offers' && savedOffers.includes(offer.id));
     return matchesSearch && matchesGoal && matchesFilter;
   }), [filter, goal, normalizedQuery, savedOffers]);
 
@@ -39,7 +39,7 @@ export default function ExploreScreen() {
   const filteredClasses = useMemo(() => CLASSES.filter((item) => {
     const club = getClub(item.clubId);
     const searchText = `${item.title} ${item.category} ${item.coach} ${club.name}`.toLowerCase();
-    return (!normalizedQuery || searchText.includes(normalizedQuery)) && (!filter || filter !== 'Under €20' || Number.parseFloat(item.price.replace('€', '')) < 20);
+    return (!normalizedQuery || searchText.includes(normalizedQuery)) && (!filter || filter !== 'Under KES 2,000' || Number.parseFloat(item.price.replace('KES ', '').replace(',', '')) < 2000);
   }), [filter, normalizedQuery]);
 
   const announce = (message: string) => {
@@ -82,27 +82,27 @@ export default function ExploreScreen() {
 }
 
 const styles = {
-  liveAvailability: { minHeight: 39, borderRadius: 13, paddingHorizontal: 11, marginBottom: 14, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 7, alignSelf: 'flex-start' as const },
+  liveAvailability: { minHeight: 39, borderRadius: 5, paddingHorizontal: 11, marginBottom: 14, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 7, alignSelf: 'flex-start' as const },
   liveAvailabilityText: { fontSize: 10, fontWeight: '700' as const },
-  intro: { borderRadius: 21, padding: 19, minHeight: 226, justifyContent: 'flex-end' as const, marginBottom: 19 },
+  intro: { borderRadius: 5, padding: 19, minHeight: 226, justifyContent: 'flex-end' as const, marginBottom: 19 },
   kicker: { fontSize: 9, fontWeight: '800' as const, letterSpacing: 1.2, marginBottom: 16 },
   title: { fontSize: 43, lineHeight: 42, fontWeight: '700' as const, letterSpacing: -2 },
   introCopy: { fontSize: 12, lineHeight: 18, marginTop: 13, maxWidth: 290 },
-  locationPrompt: { minHeight: 39, borderRadius: 12, paddingHorizontal: 11, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6, alignSelf: 'flex-start' as const, marginTop: 15 },
+  locationPrompt: { minHeight: 39, borderRadius: 5, paddingHorizontal: 11, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6, alignSelf: 'flex-start' as const, marginTop: 15 },
   locationPromptText: { fontSize: 10, fontWeight: '700' as const },
   searchRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 },
-  filterButton: { width: 48, height: 48, borderRadius: 15, borderWidth: 1, alignItems: 'center' as const, justifyContent: 'center' as const },
+  filterButton: { width: 48, height: 48, borderRadius: 5, borderWidth: 1, alignItems: 'center' as const, justifyContent: 'center' as const },
   filterRow: { gap: 8, paddingVertical: 2, paddingRight: 20 },
-  filter: { height: 35, borderRadius: 12, borderWidth: 1, paddingHorizontal: 11, alignItems: 'center' as const, justifyContent: 'center' as const },
+  filter: { height: 35, borderRadius: 5, borderWidth: 1, paddingHorizontal: 11, alignItems: 'center' as const, justifyContent: 'center' as const },
   filterText: { fontSize: 10, fontWeight: '700' as const },
   goalRow: { gap: 7, paddingBottom: 2, paddingRight: 20 },
-  goal: { minHeight: 40, borderRadius: 20, borderWidth: 1, paddingHorizontal: 13, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 7 },
+  goal: { minHeight: 40, borderRadius: 5, borderWidth: 1, paddingHorizontal: 13, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 7 },
   goalText: { fontSize: 10, fontWeight: '700' as const },
-  categoryLine: { minHeight: 28, borderRadius: 10, paddingHorizontal: 10, marginBottom: -6, zIndex: 1, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const },
+  categoryLine: { minHeight: 28, borderRadius: 5, paddingHorizontal: 10, marginBottom: -6, zIndex: 1, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const },
   categoryText: { fontSize: 10, fontWeight: '700' as const },
-  marketplaceNote: { borderWidth: 1, borderRadius: 18, padding: 15, marginTop: 18 },
+  marketplaceNote: { borderWidth: 1, borderRadius: 5, padding: 15, marginTop: 18 },
   noteTitle: { fontSize: 13, fontWeight: '700' as const },
   noteCopy: { fontSize: 11, lineHeight: 16, marginTop: 5 },
-  feedback: { position: 'absolute' as const, bottom: 28, alignSelf: 'center' as const, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 11, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 7 },
+  feedback: { position: 'absolute' as const, bottom: 28, alignSelf: 'center' as const, borderRadius: 5, paddingHorizontal: 15, paddingVertical: 11, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 7 },
   feedbackText: { fontSize: 10, fontWeight: '600' as const },
 };

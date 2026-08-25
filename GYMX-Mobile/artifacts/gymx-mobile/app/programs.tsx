@@ -15,15 +15,15 @@ export default function ProgramsScreen() {
 }
 
 const styles = {
-  hero: { borderRadius: 21, minHeight: 205, padding: 20, justifyContent: 'flex-end' as const },
+  hero: { borderRadius: 5, minHeight: 205, padding: 20, justifyContent: 'flex-end' as const },
   overline: { fontSize: 10, letterSpacing: 1.2, fontWeight: '800' as const },
   title: { fontSize: 27, fontWeight: '700' as const, marginTop: 22 },
   detail: { fontSize: 13, lineHeight: 19, marginTop: 8 },
   heroMeta: { flexDirection: 'row' as const, gap: 12, marginTop: 17 },
   heroMetaText: { fontSize: 11, fontWeight: '700' as const },
-  infoCard: { borderWidth: 1, borderRadius: 19, paddingHorizontal: 14 },
+  infoCard: { borderWidth: 1, borderRadius: 5, paddingHorizontal: 14 },
   row: { minHeight: 57, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 9, borderBottomWidth: 1, borderBottomColor: 'rgba(0,0,0,0.06)' },
-  rowIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center' as const, justifyContent: 'center' as const },
+  rowIcon: { width: 32, height: 32, borderRadius: 5, alignItems: 'center' as const, justifyContent: 'center' as const },
   rowLabel: { fontSize: 11, flex: 1 },
   rowValue: { fontSize: 12, fontWeight: '600' as const },
   includeList: { gap: 12, marginBottom: 21 },

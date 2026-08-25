@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BackHeader, ClassCard, Icon, Page, SearchField, SectionHeading, uiStyles } from '@/components/GymxUI';
-import { CLASSES, getClassAccess, getClub } from '@/data/gymx';
+import { getClassAccess } from '@/data/gymx';
 import { useGymx } from '@/context/GymxContext';
 import { useColors } from '@/hooks/useColors';
 
@@ -12,18 +12,18 @@ export default function ScheduleScreen() {
   const router = useRouter();
   const colors = useColors();
   const params = useLocalSearchParams<{ clubId?: string }>();
-  const { isBooked, availableSpots, selectedClubId, accessMembershipForClub } = useGymx();
+  const { classes: catalogClasses, clubs, isBooked, availableSpots, selectedClubId, accessMembershipForClub } = useGymx();
   const [selectedDay, setSelectedDay] = useState('Thu 26');
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<'selected' | 'all'>('selected');
   const scopedClubId = params.clubId ?? selectedClubId;
-  const selectedClub = scopedClubId ? getClub(scopedClubId) : null;
-  const sessions = useMemo(() => CLASSES.filter((item) => {
+  const selectedClub = scopedClubId ? clubs.find((club) => club.id === scopedClubId) ?? null : null;
+  const sessions = useMemo(() => catalogClasses.filter((item) => {
     const matchesSearch = `${item.title} ${item.category} ${item.coach}`.toLowerCase().includes(query.trim().toLowerCase());
     const matchesDay = item.dateShort === selectedDay;
     const matchesScope = scope === 'all' || !scopedClubId || item.clubId === scopedClubId;
     return matchesSearch && matchesDay && matchesScope;
-  }), [query, scope, scopedClubId, selectedDay]);
+  }), [catalogClasses, query, scope, scopedClubId, selectedDay]);
 
   return <View style={[uiStyles.screen, { backgroundColor: colors.background }]}>
     <BackHeader title="Timetable" onBack={() => router.back()} />
@@ -45,16 +45,16 @@ export default function ScheduleScreen() {
 }
 
 const styles = {
-  scope: { height: 46, borderRadius: 14, padding: 4, flexDirection: 'row' as const, marginBottom: 17 },
-  scopeItem: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const, borderRadius: 11 },
+  scope: { height: 46, borderRadius: 5, padding: 4, flexDirection: 'row' as const, marginBottom: 17 },
+  scopeItem: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const, borderRadius: 5 },
   scopeText: { fontSize: 11, fontWeight: '700' as const },
-  legend: { minHeight: 43, borderRadius: 13, borderWidth: 1, paddingHorizontal: 10, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, marginTop: 16 },
+  legend: { minHeight: 43, borderRadius: 5, borderWidth: 1, paddingHorizontal: 10, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, marginTop: 16 },
   legendItem: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 5 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
   legendText: { fontSize: 9, fontWeight: '700' as const },
-  empty: { borderRadius: 18, borderWidth: 1, padding: 25, alignItems: 'center' as const },
+  empty: { borderRadius: 5, borderWidth: 1, padding: 25, alignItems: 'center' as const },
   emptyTitle: { fontSize: 15, fontWeight: '700' as const, marginTop: 11 },
   emptyCopy: { fontSize: 11, lineHeight: 16, textAlign: 'center' as const, marginTop: 5 },
-  locationLink: { minHeight: 52, borderRadius: 15, paddingHorizontal: 13, marginTop: 18, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 },
+  locationLink: { minHeight: 52, borderRadius: 5, paddingHorizontal: 13, marginTop: 18, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 },
   locationLinkText: { flex: 1, fontSize: 11, fontWeight: '700' as const },
 };

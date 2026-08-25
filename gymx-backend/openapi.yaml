@@ -1,0 +1,106 @@
+openapi: 3.1.0
+info:
+  title: GYMX Unified API
+  version: 0.1.0
+servers:
+  - url: /api/v1
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses:
+        "200": { description: OK }
+  /auth/staff/login:
+    post:
+      operationId: staffLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginInput" }
+      responses:
+        "200": { description: Tokens }
+  /auth/member/register:
+    post:
+      operationId: memberRegister
+      responses:
+        "201": { description: Created }
+  /auth/member/login:
+    post:
+      operationId: memberLogin
+      responses:
+        "200": { description: Tokens }
+  /auth/refresh:
+    post:
+      operationId: refreshTokens
+      responses:
+        "200": { description: Tokens }
+  /auth/logout:
+    post:
+      operationId: logout
+      responses:
+        "200": { description: Signed out }
+  /auth/me:
+    get:
+      operationId: getMe
+      responses:
+        "200": { description: Current user }
+  /facilities:
+    get: { operationId: listFacilities, responses: { "200": { description: List } } }
+    post: { operationId: createFacility, responses: { "201": { description: Created } } }
+  /facilities/{id}:
+    get: { operationId: getFacility, responses: { "200": { description: Facility } } }
+    patch: { operationId: updateFacility, responses: { "200": { description: Updated } } }
+    delete: { operationId: deleteFacility, responses: { "204": { description: Deleted } } }
+  /trainers:
+    get: { operationId: listTrainers, responses: { "200": { description: List } } }
+    post: { operationId: createTrainer, responses: { "201": { description: Created } } }
+  /classes:
+    get: { operationId: listClasses, responses: { "200": { description: List } } }
+    post: { operationId: createClass, responses: { "201": { description: Created } } }
+  /sessions:
+    get: { operationId: listSessions, responses: { "200": { description: List } } }
+    post: { operationId: createSession, responses: { "201": { description: Created } } }
+  /members:
+    get: { operationId: listMembers, responses: { "200": { description: List } } }
+    post: { operationId: createMember, responses: { "201": { description: Created } } }
+  /bookings:
+    get: { operationId: listBookings, responses: { "200": { description: List } } }
+    post: { operationId: createBooking, responses: { "201": { description: Created } } }
+  /dashboard:
+    get: { operationId: getDashboard, responses: { "200": { description: Dashboard } } }
+  /catalog/facilities:
+    get: { operationId: catalogFacilities, responses: { "200": { description: Clubs } } }
+  /catalog/facilities/{slug}/schedule:
+    get: { operationId: catalogSchedule, responses: { "200": { description: Schedule } } }
+  /catalog/trainers:
+    get: { operationId: catalogTrainers, responses: { "200": { description: Trainers } } }
+  /member/state:
+    get: { operationId: memberState, responses: { "200": { description: State } } }
+  /member/bookings:
+    post: { operationId: memberBook, responses: { "201": { description: Booked } } }
+  /member/bookings/{id}:
+    delete: { operationId: memberCancel, responses: { "200": { description: Cancelled } } }
+  /member/memberships:
+    post: { operationId: memberMembership, responses: { "201": { description: Confirmed } } }
+  /workflows/frontdesk:
+    get: { operationId: workflowFrontdesk, responses: { "200": { description: Workspace } } }
+  /workflows/checkins:
+    post: { operationId: workflowCheckin, responses: { "201": { description: Check-in } } }
+  /workflows/coach:
+    get: { operationId: workflowCoach, responses: { "200": { description: Roster } } }
+  /workflows/wods:
+    get: { operationId: listWods, responses: { "200": { description: List } } }
+    post: { operationId: publishWod, responses: { "201": { description: Published } } }
+  /workflows/cafe-orders:
+    get: { operationId: cafeQueue, responses: { "200": { description: Queue } } }
+  /workflows/events:
+    get: { operationId: workflowEvents, responses: { "200": { description: Audit } } }
+components:
+  schemas:
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }

@@ -17,6 +17,7 @@ export default function JoinScreen() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [manualLocation, setManualLocation] = useState('Nairobi');
   const [locationChoice, setLocationChoice] = useState<'device' | 'manual'>('manual');
   const [locationMessage, setLocationMessage] = useState('Use your location to see the closest clubs first.');
@@ -54,10 +55,14 @@ export default function JoinScreen() {
     }
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (isSubmitting) return;
     if (!email.trim() || !email.includes('@')) {
       setFormError('Add a valid email so we can create your GYMX member account.');
+      return;
+    }
+    if (password.trim().length < 6) {
+      setFormError('Add a password of at least 6 characters.');
       return;
     }
     if (mode === 'create' && (!firstName.trim() || !lastName.trim())) {
@@ -66,16 +71,20 @@ export default function JoinScreen() {
     }
     setFormError('');
     setIsSubmitting(true);
-    if (mode === 'create') createMember({ firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim() });
-    else signInMember(email.trim());
+    const error = mode === 'create'
+      ? await createMember({ firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim() }, password)
+      : await signInMember(email.trim(), password);
+    if (error) {
+      setFormError(error);
+      setIsSubmitting(false);
+      return;
+    }
     if (locationChoice === 'manual' && manualLocation.trim()) setMemberLocation(manualLocation.trim(), 'manual');
     const destination = pendingCheckout;
     setPendingCheckout(null);
-    setTimeout(() => {
-      if (destination) router.replace({ pathname: '/checkout', params: destination });
-      else router.replace('/(tabs)');
-      setIsSubmitting(false);
-    }, 0);
+    if (destination) router.replace({ pathname: '/checkout', params: destination });
+    else router.replace('/(tabs)');
+    setIsSubmitting(false);
   };
 
   return (
@@ -93,6 +102,7 @@ export default function JoinScreen() {
         </View>
         {mode === 'create' ? <View style={styles.nameRow}><Field testID="member-first-name" label="First name" value={firstName} onChangeText={(value) => { setFirstName(value); setFormError(''); }} placeholder="Alex" colors={colors} /><Field testID="member-last-name" label="Last name" value={lastName} onChangeText={(value) => { setLastName(value); setFormError(''); }} placeholder="Morgan" colors={colors} /></View> : null}
         <Field testID="member-email" label="Email address" value={email} onChangeText={(value) => { setEmail(value); setFormError(''); }} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" colors={colors} />
+        <Field testID="member-password" label="Password" value={password} onChangeText={(value) => { setPassword(value); setFormError(''); }} placeholder="At least 6 characters" autoCapitalize="none" secureTextEntry colors={colors} />
         <Text style={[styles.fieldLabel, { color: colors.foreground }]}>Where do you want to train?</Text>
         <View style={[styles.locationInput, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}>
           <Icon name="map-pin" size={17} color={colors.mutedForeground} />
@@ -111,29 +121,29 @@ export default function JoinScreen() {
   );
 }
 
-function Field({ testID, label, value, onChangeText, placeholder, keyboardType, autoCapitalize, colors }: { testID?: string; label: string; value: string; onChangeText: (value: string) => void; placeholder: string; keyboardType?: 'email-address'; autoCapitalize?: 'none'; colors: ReturnType<typeof useColors> }) {
-  return <View style={styles.field}><Text style={[styles.fieldLabel, { color: colors.foreground }]}>{label}</Text><TextInput testID={testID} accessibilityLabel={label} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.mutedForeground} keyboardType={keyboardType} autoCapitalize={autoCapitalize} style={[styles.inputBox, { color: colors.foreground, backgroundColor: colors.surfaceMuted, borderColor: colors.border }]} /></View>;
+function Field({ testID, label, value, onChangeText, placeholder, keyboardType, autoCapitalize, secureTextEntry, colors }: { testID?: string; label: string; value: string; onChangeText: (value: string) => void; placeholder: string; keyboardType?: 'email-address'; autoCapitalize?: 'none'; secureTextEntry?: boolean; colors: ReturnType<typeof useColors> }) {
+  return <View style={styles.field}><Text style={[styles.fieldLabel, { color: colors.foreground }]}>{label}</Text><TextInput testID={testID} accessibilityLabel={label} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.mutedForeground} keyboardType={keyboardType} autoCapitalize={autoCapitalize} secureTextEntry={secureTextEntry} style={[styles.inputBox, { color: colors.foreground, backgroundColor: colors.surfaceMuted, borderColor: colors.border }]} /></View>;
 }
 
 const styles = {
-  hero: { borderRadius: 21, padding: 20, minHeight: 184, justifyContent: 'flex-end' as const, marginBottom: 18 },
+  hero: { borderRadius: 5, padding: 20, minHeight: 184, justifyContent: 'flex-end' as const, marginBottom: 18 },
   overline: { fontSize: 10, fontWeight: '800' as const, letterSpacing: 1.2 },
   title: { fontSize: 27, lineHeight: 31, fontWeight: '700' as const, marginTop: 22 },
   detail: { fontSize: 13, lineHeight: 19, marginTop: 9 },
-  switcher: { height: 48, borderRadius: 14, padding: 4, backgroundColor: '#eef1eb', flexDirection: 'row' as const, marginBottom: 19 },
-  switchItem: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const, borderRadius: 11 },
+  switcher: { height: 48, borderRadius: 5, padding: 4, backgroundColor: '#ebe9e2', flexDirection: 'row' as const, marginBottom: 19 },
+  switchItem: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const, borderRadius: 5 },
   switchText: { fontSize: 12, fontWeight: '700' as const },
   nameRow: { flexDirection: 'row' as const, gap: 10 },
   field: { flex: 1, marginBottom: 14 },
   fieldLabel: { fontSize: 11, fontWeight: '700' as const, letterSpacing: 0.8, textTransform: 'uppercase' as const, marginBottom: 7 },
-  inputBox: { height: 49, borderRadius: 14, borderWidth: 1, paddingHorizontal: 13, fontSize: 14 },
-  locationInput: { height: 49, borderRadius: 14, borderWidth: 1, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: 13, gap: 8 },
+  inputBox: { height: 49, borderRadius: 5, borderWidth: 1, paddingHorizontal: 13, fontSize: 14 },
+  locationInput: { height: 49, borderRadius: 5, borderWidth: 1, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: 13, gap: 8 },
   input: { flex: 1, fontSize: 14 },
-  locationButton: { height: 44, borderRadius: 13, borderWidth: 1, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 7, marginTop: 9 },
+  locationButton: { height: 44, borderRadius: 5, borderWidth: 1, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 7, marginTop: 9 },
   locationButtonText: { fontSize: 12, fontWeight: '700' as const },
   settingsLink: { textAlign: 'center' as const, fontSize: 12, fontWeight: '700' as const, marginTop: 10 },
   locationMessage: { fontSize: 11, lineHeight: 16, textAlign: 'center' as const, marginVertical: 14 },
-  formError: { minHeight: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8, marginBottom: 12 },
+  formError: { minHeight: 48, borderRadius: 5, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8, marginBottom: 12 },
   formErrorText: { flex: 1, fontSize: 11, lineHeight: 16, fontWeight: '600' as const },
   legal: { fontSize: 10, lineHeight: 15, textAlign: 'center' as const, marginTop: 15 },
 };

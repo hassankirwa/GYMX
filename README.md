@@ -19,6 +19,7 @@ Unified fitness platform for multi-location gym operations in Kenya — admin po
 4. **[docs/LOGIC-AND-INTERCONNECTIONS.md](docs/LOGIC-AND-INTERCONNECTIONS.md)** — Current prototype logic (preserve before deleting APIs)
 5. **[docs/ARCHITECTURE-PLAN.md](docs/ARCHITECTURE-PLAN.md)** — NestJS migration plan
 6. **[docs/TRACKING.md](docs/TRACKING.md)** — Your notes and corrections (edit anytime)
+7. **[docs/DEMO-USERS.md](docs/DEMO-USERS.md)** — Seed staff, trainer, and mobile customer logins
 
 ## Current state
 

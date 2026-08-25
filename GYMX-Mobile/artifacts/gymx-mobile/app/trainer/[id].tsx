@@ -16,12 +16,12 @@ export default function TrainerDetailScreen() {
 }
 
 const styles = {
-  image: { width: '100%' as const, height: 270, borderRadius: 22, marginBottom: 18 },
+  image: { width: '100%' as const, height: 270, borderRadius: 5, marginBottom: 18 },
   specialty: { fontSize: 13, fontWeight: '700' as const, marginTop: 7 },
-  clubCard: { minHeight: 72, borderRadius: 17, borderWidth: 1, padding: 13, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10 },
+  clubCard: { minHeight: 72, borderRadius: 5, borderWidth: 1, padding: 13, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10 },
   clubName: { fontSize: 14, fontWeight: '700' as const },
   clubDetail: { fontSize: 11, marginTop: 4 },
-  sessionCard: { borderRadius: 18, borderWidth: 1, padding: 16 },
+  sessionCard: { borderRadius: 5, borderWidth: 1, padding: 16 },
   sessionTitle: { fontSize: 17, fontWeight: '700' as const },
   sessionDetail: { fontSize: 12, marginTop: 6 },
 };

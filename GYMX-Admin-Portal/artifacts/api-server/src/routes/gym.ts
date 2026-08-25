@@ -111,13 +111,13 @@ router.get("/dashboard", requireAdmin, async (req, res): Promise<void> => {
       { label: "Total bookings", value: String(bookings.rowCount ?? 0), change: "Live", caption: "stored bookings" },
       { label: "Active members", value: String(members.rowCount ?? 0), change: "Live", caption: "member records" },
       { label: "Attendance rate", value: `${bookingPayloads.length ? Math.round((attendanceCount / bookingPayloads.length) * 100) : 0}%`, change: "Live", caption: "checked-in bookings" },
-      { label: "Revenue", value: `€${revenue.toLocaleString("en-US", { minimumFractionDigits: 2 })}`, change: "Live", caption: "recorded payments" },
+      { label: "Revenue", value: `KES ${revenue.toLocaleString("en-KE", { maximumFractionDigits: 0 })}`, change: "Live", caption: "recorded payments" },
     ],
     popularClasses: classes.rows.map((row) => row.payload).slice(0, 5),
     recentBookings: bookings.rows.map((row) => row.payload),
     facilities: facilities.rows.map((row) => row.payload),
     transactions: transactions.rows.map((row) => row.payload),
-    membershipTotal: 1850,
+    membershipTotal: members.rowCount ?? 0,
     memberCount: members.rowCount ?? 0,
   });
 });

@@ -28,6 +28,7 @@
 - [x] Logic & interconnection inventory
 - [x] Architecture plan (NestJS)
 - [x] Alpha Fit product spec & workflows (client pitch reference)
+- [x] Demo users & passwords (`docs/DEMO-USERS.md`)
 - [x] Git repo initialized
 - [x] GitHub remote pushed — https://github.com/hassankirwa/GYMX
 

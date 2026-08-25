@@ -47,7 +47,7 @@ export default function RewardsScreen() {
 }
 
 const styles = {
-  pointsCard: { borderRadius: 21, padding: 19, minHeight: 191 },
+  pointsCard: { borderRadius: 5, padding: 19, minHeight: 191 },
   pointsTop: { flexDirection: 'row' as const, justifyContent: 'space-between' as const },
   overline: { fontSize: 10, fontWeight: '800' as const, letterSpacing: 1.15 },
   points: { fontSize: 51, fontWeight: '700' as const, letterSpacing: -2, marginTop: 21 },
@@ -55,13 +55,13 @@ const styles = {
   progress: { height: 6, borderRadius: 4, overflow: 'hidden' as const, marginTop: 20 },
   progressFill: { height: 6, borderRadius: 4 },
   progressLabel: { fontSize: 11, marginTop: 7 },
-  earnCard: { borderWidth: 1, borderRadius: 19, paddingHorizontal: 14 },
+  earnCard: { borderWidth: 1, borderRadius: 5, paddingHorizontal: 14 },
   earnRow: { minHeight: 57, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(0,0,0,0.06)' },
-  earnIcon: { width: 33, height: 33, borderRadius: 10, alignItems: 'center' as const, justifyContent: 'center' as const },
+  earnIcon: { width: 33, height: 33, borderRadius: 5, alignItems: 'center' as const, justifyContent: 'center' as const },
   earnLabel: { flex: 1, fontSize: 13, fontWeight: '600' as const },
   earnValue: { fontSize: 12, fontWeight: '700' as const },
-  rewardCard: { borderWidth: 1, borderRadius: 19, padding: 12, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 11, marginBottom: 10 },
-  rewardIcon: { width: 43, height: 43, borderRadius: 14, alignItems: 'center' as const, justifyContent: 'center' as const },
+  rewardCard: { borderWidth: 1, borderRadius: 5, padding: 12, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 11, marginBottom: 10 },
+  rewardIcon: { width: 43, height: 43, borderRadius: 5, alignItems: 'center' as const, justifyContent: 'center' as const },
   rewardCopy: { flex: 1 },
   rewardTitle: { fontSize: 13, fontWeight: '700' as const },
   rewardDetail: { fontSize: 11, marginTop: 3 },

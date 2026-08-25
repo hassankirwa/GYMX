@@ -32,7 +32,7 @@ export default function ProfileScreen() {
 const styles = {
   location: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 4, marginTop: 6 },
   locationText: { fontSize: 11, fontWeight: '700' as const },
-  gymCard: { borderRadius: 21, padding: 18, minHeight: 137, flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'center' as const },
+  gymCard: { borderRadius: 5, padding: 18, minHeight: 137, flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'center' as const },
   gymOverline: { fontSize: 10, fontWeight: '800' as const, letterSpacing: 1.1 },
   gymPlan: { fontSize: 21, fontWeight: '700' as const, marginTop: 17 },
   gymDetail: { fontSize: 11, marginTop: 7, maxWidth: 260 },

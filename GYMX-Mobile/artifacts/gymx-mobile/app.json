@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon_2.png",
     "scheme": "gymx-mobile",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/icon_2.png",

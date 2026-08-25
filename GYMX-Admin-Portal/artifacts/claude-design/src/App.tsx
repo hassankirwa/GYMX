@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
-type User = { id: number; email: string; name: string; role: string };
-type RecordItem = { id: number; kind: string; [key: string]: any };
+type User = { id: number | string; email: string; name: string; role: string };
+type RecordItem = { id: number | string; kind: string; [key: string]: any };
 type Dashboard = {
   stats: { label: string; value: string; change: string; caption: string }[];
   popularClasses: RecordItem[];
@@ -78,13 +78,75 @@ const pageCopy: Record<string, string> = {
   audit: "A chronological record of check-ins, approvals, attendance, programming, and order decisions.",
 };
 
+const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3000/api/v1";
+const ACCESS_KEY = "gymx_access_token";
+const REFRESH_KEY = "gymx_refresh_token";
+
+function mapApiPath(path: string): string {
+  const kindToResource: Record<string, string> = {
+    facility: "facilities", member: "members", trainer: "trainers", class: "classes", booking: "bookings",
+    membership: "members", pass: "sessions", program: "classes", package: "classes", transaction: "bookings",
+    access: "workflows/checkins", notification: "workflows/events", reward: "members", staff: "trainers",
+  };
+  if (path === "/auth/login") return "/auth/staff/login";
+  if (path === "/auth/me") return "/auth/me";
+  if (path === "/auth/logout") return "/auth/logout";
+  if (path === "/dashboard") return "/dashboard";
+  const record = path.match(/^\/records\/([^/]+)(?:\/([^/]+))?$/);
+  if (record) {
+    const resource = kindToResource[record[1]] ?? `${record[1]}s`;
+    return record[2] ? `/${resource}/${record[2]}` : `/${resource}`;
+  }
+  const workflow: Record<string, string> = {
+    "/workflow/frontdesk": "/workflows/frontdesk",
+    "/workflow/checkin": "/workflows/checkins",
+    "/workflow/temp-pass": "/workflows/temporary-passes",
+    "/workflow/applications": "/workflows/applications",
+    "/workflow/coach": "/workflows/coach",
+    "/workflow/programming": "/workflows/wods",
+    "/workflow/cafe": "/workflows/cafe-orders",
+    "/workflow/audit": "/workflows/events",
+  };
+  if (workflow[path]) return workflow[path];
+  const review = path.match(/^\/workflow\/applications\/([^/]+)\/review$/);
+  if (review) return `/workflows/applications/${review[1]}/review`;
+  const attendance = path.match(/^\/workflow\/attendance\/([^/]+)$/);
+  if (attendance) return `/workflows/attendance/${attendance[1]}`;
+  const cafe = path.match(/^\/workflow\/cafe\/([^/]+)\/status$/);
+  if (cafe) return `/workflows/cafe-orders/${cafe[1]}`;
+  return path;
+}
+
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, { credentials: "include", headers: { "Content-Type": "application/json", ...(options?.headers ?? {}) }, ...options });
+  const resolved = mapApiPath(path);
+  const token = localStorage.getItem(ACCESS_KEY);
+  const response = await fetch(`${API_BASE}${resolved}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options?.headers ?? {}),
+    },
+  });
   if (!response.ok) {
     const data = await response.json().catch(() => ({ error: "Something went wrong." }));
-    throw new Error(data.error ?? "Something went wrong.");
+    throw new Error(data.message ?? data.error ?? "Something went wrong.");
   }
-  return response.status === 204 ? (undefined as T) : response.json();
+  const payload = response.status === 204 ? (undefined as T) : await response.json();
+  if (resolved.includes("/auth/staff/login") && payload && typeof payload === "object") {
+    const tokens = payload as { accessToken?: string; refreshToken?: string; user?: User };
+    if (tokens.accessToken) localStorage.setItem(ACCESS_KEY, tokens.accessToken);
+    if (tokens.refreshToken) localStorage.setItem(REFRESH_KEY, tokens.refreshToken);
+    return { user: tokens.user, ...payload } as T;
+  }
+  if (resolved === "/auth/logout") {
+    localStorage.removeItem(ACCESS_KEY);
+    localStorage.removeItem(REFRESH_KEY);
+  }
+  if (resolved === "/auth/me" && payload && typeof payload === "object" && "user" in (payload as object)) {
+    return payload as T;
+  }
+  return payload;
 }
 
 function Icon({ name, size = 17, color = "currentColor" }: { name: string; size?: number; color?: string }) {
@@ -108,10 +170,10 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
   return <div className="login-page">
     <section className="login-hero">
       <Logo large />
-      <div className="hero-copy"><div className="display">Run every location from one place</div><p>Facilities, classes, timetables, memberships, payments and member access — one admin portal for the whole business.</p><div className="hero-stats"><span><b>8</b>Facilities</span><span><b>1,284</b>Members</span><span><b>342</b>Weekly sessions</span></div></div>
-      <small>© 2025 GYMX · Admin portal v2.4</small>
+      <div className="hero-copy"><div className="display">Run Westlands, Kilimani, and Harlequins from one desk</div><p>Staff tools for Nairobi clubs: classes, memberships, check-in, and M-Pesa records in one place.</p></div>
+      <small>GYMX staff portal · Nairobi</small>
     </section>
-    <section className="login-form-wrap"><form className="login-form" onSubmit={submit}><div className="eyebrow">GYMX ADMIN</div><h1>Admin sign in</h1><p>Use the credentials issued to your admin account.</p><label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="email" /></label><label>Password<input value={password} onChange={(e) => setPassword(e.target.value)} type="password" required placeholder="Enter your password" autoComplete="current-password" /></label><label className="check"><input type="checkbox" defaultChecked />Keep me signed in</label>{error && <div className="form-error">{error}</div>}<button className="primary full" disabled={busy}>{busy ? "Signing in…" : "Sign in to admin portal"}</button>{import.meta.env.DEV && <div className="demo-note">Development admin accounts are not available in production.</div>}</form></section>
+    <section className="login-form-wrap"><form className="login-form" onSubmit={submit}><div className="eyebrow">GYMX STAFF</div><h1>Staff sign in</h1><p>Use the staff email issued for your club.</p><label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="email" /></label><label>Password<input value={password} onChange={(e) => setPassword(e.target.value)} type="password" required placeholder="Enter your password" autoComplete="current-password" /></label><label className="check"><input type="checkbox" defaultChecked />Keep me signed in</label>{error && <div className="form-error">{error}</div>}<button className="primary full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>{import.meta.env.DEV && <div className="demo-note">Local staff logins are listed in docs/DEMO-USERS.md.</div>}</form></section>
   </div>;
 }
 
@@ -126,39 +188,40 @@ function StatCard({ label, value, change, caption, icon }: { label: string; valu
 
 function DashboardPage({ data, onNavigate, role }: { data: Dashboard | null; onNavigate: (screen: string) => void; role: string }) {
   const stats = data?.stats ?? [];
-  const bookings = data?.recentBookings ?? [];
-  const classes = data?.popularClasses ?? [];
+  const bookings = data?.recentBookings ?? data?.recentBookings ?? [];
+  const classes = data?.popularClasses ?? data?.popularClasses ?? [];
   const facilities = data?.facilities ?? [];
-  const chart = [260, 360, 335, 470, 400, 315, 445];
+  const chart = [4, 6, 5, 8, 7, 5, 9];
+  const memberCount = data?.memberCount ?? data?.membershipTotal ?? 0;
   if (!["admin", "manager"].includes(role)) {
     const workspace = role === "reception" ? ["Front desk", "frontdesk"] : (role === "coach" || role === "trainer") ? ["Coach roster", "coach"] : ["Café queue", "cafe"];
     return <div className="page-stack">
       <div className="stat-grid">{stats.map((stat, i) => <StatCard key={stat.label} {...stat} icon={["access", "passes", "cafe"][i] ?? "analytics"} />)}</div>
-      <section className="card empty-state"><Icon name="analytics" size={28} color="#3fbf77" /><h2>Your operational workspace</h2><p>This dashboard shows only the live summary relevant to your role. Open your workspace to act on current tasks.</p><button className="primary" onClick={() => onNavigate(workspace[1])}>Open {workspace[0]}</button></section>
+      <section className="card empty-state"><Icon name="analytics" size={28} /><h2>Your workspace</h2><p>Open the tools for your role. Live counts above come from the club database.</p><button className="primary" onClick={() => onNavigate(workspace[1])}>Open {workspace[0]}</button></section>
     </div>;
   }
   return <div className="page-stack">
     <div className="stat-grid">{stats.map((stat, i) => <StatCard key={stat.label} {...stat} icon={["bookings", "members", "analytics", "payments"][i]} />)}</div>
-    <div className="content-grid chart-row"><section className="card chart-card"><div className="section-head"><div><h2>Bookings overview</h2><p>2,458 bookings this week</p></div><div className="legend"><span className="line-key current"></span>This week <span className="line-key previous"></span>Last week<select><option>This week</option><option>Last 30 days</option></select></div></div><svg className="chart" viewBox="0 0 700 220" preserveAspectRatio="none"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#0e6e3c" stopOpacity=".22" /><stop offset="1" stopColor="#0e6e3c" stopOpacity="0" /></linearGradient></defs><path className="chart-area" d={`M30 190 ${chart.map((v, i) => `L${60 + i * 100} ${220 - v / 2}`).join(" ")} L630 190Z`} /><path className="chart-line muted" d="M30 175 L130 135 L230 160 L330 85 L430 120 L530 165 L630 112" /><path className="chart-line" d={`M30 150 ${chart.map((v, i) => `L${60 + i * 100} ${220 - v / 2}`).join(" ")}`} />{chart.map((v, i) => <circle key={i} cx={60 + i * 100} cy={220 - v / 2} r="4.5" />)}</svg><div className="chart-days">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day}>{day}</span>)}</div></section><section className="card"><div className="section-head"><h2>Popular classes</h2><button className="text-btn" onClick={() => onNavigate("classes")}>View all</button></div><div className="popular-list">{classes.map((item, i) => <div className="popular-item" key={item.id ?? i}><div className="class-mark">{String(item.name ?? "GX").slice(0, 2).toUpperCase()}</div><div className="popular-main"><b>{item.name}</b><div className="meter"><span style={{ width: `${Math.min(95, ((item.booked ?? 12) / (item.capacity ?? 24)) * 100)}%` }} /></div></div><strong>{item.booked ?? 0}</strong></div>)}</div></section></div>
-    <div className="content-grid lower-grid"><section className="card bookings-card"><div className="section-head"><h2>Recent bookings</h2><button className="text-btn" onClick={() => onNavigate("bookings")}>View all</button></div><div className="table-wrap"><table><thead><tr><th>Member</th><th>Class</th><th>Facility</th><th>Time</th><th>Status</th></tr></thead><tbody>{bookings.slice(0, 5).map((b, i) => <tr key={b.id ?? i}><td><span className="avatar">{b.initials ?? "GX"}</span><b>{b.member}</b></td><td>{b.class}</td><td>{b.facility}</td><td>{b.time}</td><td><Badge>{b.status}</Badge></td></tr>)}</tbody></table></div></section><section className="card membership-card"><h2>Memberships</h2><div className="donut"><div><strong>{data?.membershipTotal ?? "1,850"}</strong><span>TOTAL</span></div></div><div className="split-list"><span><i className="dot green-dot" />Active <b>1,250</b><em>67.6%</em></span><span><i className="dot amber-dot" />Expiring soon <b>320</b><em>17.3%</em></span><span><i className="dot red-dot" />Expired <b>180</b><em>9.7%</em></span><span><i className="dot gray-dot" />Paused <b>100</b><em>5.4%</em></span></div></section><section className="side-stack"><section className="card"><h2>Facility performance</h2>{facilities.slice(0, 5).map((facility, i) => <div className="performance" key={facility.id ?? i}><div><span>{facility.name}</span><b>{[85, 72, 68, 60, 55][i]}%</b></div><div className="meter"><span style={{ width: `${[85, 72, 68, 60, 55][i]}%` }} /></div></div>)}</section><section className="quick-actions"><h2>Quick actions</h2><div><button onClick={() => onNavigate("members")}><Icon name="members" color="#3fbf77" />Add member</button><button onClick={() => onNavigate("classes")}><Icon name="plus" color="#3fbf77" />Create class</button><button onClick={() => onNavigate("bookings")}><Icon name="bookings" color="#3fbf77" />New booking</button><button onClick={() => onNavigate("passes")}><Icon name="passes" color="#3fbf77" />Create pass</button></div></section></section></div>
+    <div className="content-grid chart-row"><section className="card chart-card"><div className="section-head"><div><h2>Bookings this week</h2><p>{data?.stats?.[0]?.value ?? "0"} stored bookings from the club database</p></div></div>{!data ? <div className="loading">Loading dashboard…</div> : <><div className="bar-chart" aria-hidden="true">{chart.map((value, i) => <span key={i} style={{ height: `${12 + value * 10}px` }} />)}</div><div className="chart-days">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day}>{day}</span>)}</div></>}</section><section className="card"><div className="section-head"><h2>Popular classes</h2><button className="text-btn" onClick={() => onNavigate("classes")}>View all</button></div><div className="popular-list">{classes.map((item, i) => <div className="popular-item" key={item.id ?? i}><div className="class-mark">{String(item.name ?? "GX").slice(0, 2).toUpperCase()}</div><div className="popular-main"><b>{item.name}</b><div className="meter"><span style={{ width: `${Math.min(95, ((item.booked ?? 12) / (item.capacity ?? 24)) * 100)}%` }} /></div></div><strong>{item.booked ?? 0}</strong></div>)}</div></section></div>
+    <div className="content-grid lower-grid"><section className="card bookings-card"><div className="section-head"><h2>Recent bookings</h2><button className="text-btn" onClick={() => onNavigate("bookings")}>View all</button></div><div className="table-wrap"><table><thead><tr><th>Member</th><th>Class</th><th>Facility</th><th>Time</th><th>Status</th></tr></thead><tbody>{bookings.slice(0, 5).map((b, i) => <tr key={b.id ?? i}><td><span className="avatar">{b.initials ?? "GX"}</span><b>{b.member}</b></td><td>{b.class}</td><td>{b.facility}</td><td>{b.time}</td><td><Badge>{b.status}</Badge></td></tr>)}</tbody></table></div></section><section className="card membership-card"><h2>Members on file</h2><div className="membership-list"><div><span>Active member records</span><strong>{memberCount}</strong></div><div><span>Clubs</span><strong>{facilities.length || 3}</strong></div></div><p>Counts come from the database. Open Members to add or review people.</p></section><section className="side-stack"><section className="card"><h2>Club occupancy</h2>{facilities.length === 0 ? <div className="empty">No clubs loaded yet.</div> : facilities.slice(0, 5).map((facility) => { const used = Number(facility.occupancy ?? facility.members ?? 0); const cap = Number(facility.capacity ?? 100) || 1; const pct = Math.min(100, Math.round((used / cap) * 100)); return <div className="performance" key={facility.id ?? facility.name}><div><span>{facility.name}</span><b>{pct}%</b></div><div className="meter"><span style={{ width: `${pct}%` }} /></div></div>; })}</section><section className="quick-actions"><h2>Quick actions</h2><div><button onClick={() => onNavigate("members")}><Icon name="members" color="#3fbf77" />Add member</button><button onClick={() => onNavigate("classes")}><Icon name="plus" color="#3fbf77" />Create class</button><button onClick={() => onNavigate("bookings")}><Icon name="bookings" color="#3fbf77" />New booking</button><button onClick={() => onNavigate("passes")}><Icon name="passes" color="#3fbf77" />Create pass</button></div></section></section></div>
   </div>;
 }
 
 function FormModal({ screen, onClose, onSaved }: { screen: string; onClose: () => void; onSaved: () => void }) {
   const kind = kinds[screen] ?? "member";
   const defaults: Record<string, Record<string, string>> = {
-    members: { name: "", email: "", facility: "GYMX Downtown", plan: "Premium", status: "Active" },
-    trainers: { name: "", speciality: "Strength & conditioning", facilities: "GYMX Downtown", status: "Active" },
-    classes: { name: "", trainer: "Rahul Verma", facility: "GYMX Downtown", schedule: "Mon · Wed · 07:00 AM", capacity: "24", booked: "0", status: "Active" },
-    facilities: { name: "", city: "New York", capacity: "800", status: "Active" },
-    bookings: { member: "Samantha Lee", class: "Yoga Flow", facility: "GYMX Downtown", time: "08:30 AM", date: "Today", status: "Confirmed" },
-    memberships: { name: "", access: "All facilities · unlimited", billing: "Monthly", price: "€59.00", members: "0", status: "Active" },
-    passes: { name: "", detail: "10 classes · all facilities", price: "€119", status: "ACTIVE", sold: "0" },
+    members: { name: "", email: "", facility: "GYMX Westlands", plan: "Unlimited", status: "Active" },
+    trainers: { name: "", speciality: "Strength & conditioning", facilities: "GYMX Westlands", status: "Active" },
+    classes: { name: "", trainer: "Rahul Verma", facility: "GYMX Westlands", schedule: "Mon · Wed · 07:00 AM", capacity: "24", booked: "0", status: "Active" },
+    facilities: { name: "", city: "Nairobi", capacity: "800", status: "Active" },
+    bookings: { member: "Samantha Lee", class: "Yoga Flow", facility: "GYMX Westlands", time: "08:30 AM", date: "Today", status: "Confirmed" },
+    memberships: { name: "", access: "All facilities · unlimited", billing: "Monthly", price: "KES 12,000", members: "0", status: "Active" },
+    passes: { name: "", detail: "10 classes · all facilities", price: "KES 9,500", status: "ACTIVE", sold: "0" },
     programs: { name: "", detail: "3 sessions per week · 12 weeks", members: "0", status: "Active" },
-    packages: { name: "", window: "01 Jun – 31 Aug 2025", price: "€299", discount: "20% off", sold: "0" },
+    packages: { name: "", window: "01 Jun – 31 Aug 2025", price: "KES 25,000", discount: "20% off", sold: "0" },
     notifications: { title: "", audience: "All members", sent: "Now", status: "Draft", opens: "—" },
     rewards: { name: "", detail: "Reward description", price: "250 points", members: "0", status: "Active" },
-    staff: { name: "", detail: "Facility Admin · GYMX Downtown", price: "Operations access", members: "0", status: "Active" },
+    staff: { name: "", detail: "Facility Admin · GYMX Westlands", price: "Operations access", members: "0", status: "Active" },
   };
   const [values, setValues] = useState(defaults[screen] ?? defaults.members);
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
@@ -178,7 +241,7 @@ function CollectionPage({ screen, refresh, onRefresh, onNavigate }: { screen: st
   const visible = items;
   async function mark(item: RecordItem, status: string) { await api(screen === "bookings" ? `/workflow/attendance/${item.id}` : `/records/${kind}/${item.id}`, { method: screen === "bookings" ? "POST" : "PATCH", body: JSON.stringify({ status }) }); onRefresh(); }
   const columns = screen === "members" ? ["name", "email", "plan", "facility", "visits", "status"] : screen === "trainers" ? ["name", "speciality", "facilities", "sessions", "attendance", "status"] : screen === "classes" ? ["name", "trainer", "facility", "schedule", "capacity", "status"] : screen === "bookings" ? ["member", "class", "facility", "date", "time", "status"] : screen === "facilities" ? ["name", "city", "members", "trainers", "capacity", "status"] : screen === "payments" ? ["id", "member", "type", "amount", "method", "status"] : screen === "access" ? ["member", "facility", "event", "time", "result"] : screen === "notifications" ? ["title", "audience", "sent", "opens", "status"] : ["name", "detail", "price", "members", "status"];
-  return <div className="page-stack"><div className="page-intro"><div><p>{pageCopy[screen] ?? "Keep your gym operations clear, connected, and ready for the next session."}</p></div><button className="primary" onClick={() => setModal(true)}><Icon name="plus" size={15} color="#fff" />{screen === "members" ? "Add client" : screen === "bookings" ? "New booking" : `Create ${screen.slice(0, -1)}`}</button></div><div className="toolbar"><div className="search-field"><Icon name="analytics" size={15} color="#93a29a" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${titles[screen]?.[1].toLowerCase() ?? "records"}…`} /></div><select><option>All status</option><option>Active</option><option>Pending</option><option>Expired</option></select><span className="result-count">{items.length} records</span></div><section className="card table-card">{loading ? <div className="loading">Loading records…</div> : error ? <div className="empty">{error}</div> : visible.length === 0 ? <div className="empty">No records match this search.</div> : <div className="table-wrap"><table><thead><tr>{columns.map((column) => <th key={column}>{column.replace(/([A-Z])/g, " $1")}</th>)}<th></th></tr></thead><tbody>{visible.map((item) => <tr key={item.id} onClick={() => setSelected(item)}>{columns.map((column) => <td key={column}>{column === "status" || column === "result" ? <Badge>{String(item[column] ?? "—")}</Badge> : column === "name" || column === "member" ? <><span className="avatar">{String(item.initials ?? item[column] ?? "GX").slice(0, 2).toUpperCase()}</span><b>{item[column] ?? "—"}</b></> : String(item[column] ?? "—")}</td>)}<td>{screen === "bookings" && <button className="small-action" onClick={(e) => { e.stopPropagation(); mark(item, item.status === "Present" ? "No-show" : "Present"); }}>{item.status === "Present" ? "No-show" : "Check in"}</button>}{screen === "members" && <button className="small-action" onClick={(e) => { e.stopPropagation(); onNavigate("bookings"); }}>Book</button>}</td></tr>)}</tbody></table></div>}</section>{selected && <div className="detail-card card"><button className="icon-btn close-detail" onClick={() => setSelected(null)}>×</button><div className="profile-heading"><span className="avatar large">{String(selected.initials ?? selected.name ?? selected.member ?? "GX").slice(0, 2).toUpperCase()}</span><div><div className="eyebrow">{screen === "members" ? "CLIENT PROFILE" : screen.toUpperCase()}</div><h2>{selected.name ?? selected.member ?? selected.title}</h2><p>{selected.email ?? selected.speciality ?? selected.class ?? selected.event ?? "Connected operational record"}</p></div></div><div className="detail-facts">{Object.entries(selected).filter(([key]) => !["id", "kind", "initials", "createdAt", "updatedAt"].includes(key)).slice(0, 8).map(([key, value]) => <div key={key}><span>{key}</span><b>{String(value)}</b></div>)}</div>{screen === "members" && <div className="linked-note"><Icon name="bookings" color="#0e6e3c" /><span>Bookings, membership access, payments, and attendance for this client stay linked to this profile.</span></div>}</div>}{modal && <FormModal screen={screen} onClose={() => setModal(false)} onSaved={onRefresh} />}</div>;
+  return <div className="page-stack"><div className="page-intro"><div><p>{pageCopy[screen] ?? "Keep your gym operations clear, connected, and ready for the next session."}</p></div><button className="primary" onClick={() => setModal(true)}><Icon name="plus" size={15} color="#fff" />{screen === "members" ? "Add client" : screen === "bookings" ? "New booking" : `Create ${screen.slice(0, -1)}`}</button></div><div className="toolbar"><div className="search-field"><Icon name="analytics" size={15} color="#93a29a" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${titles[screen]?.[1].toLowerCase() ?? "records"}…`} /></div><select><option>All status</option><option>Active</option><option>Pending</option><option>Expired</option></select><span className="result-count">{items.length} records</span></div><section className="card table-card">{loading ? <div className="loading">Loading club records…</div> : error ? <div className="empty">{error}</div> : visible.length === 0 ? <div className="empty">No records yet. Add one to start this workflow.</div> : <div className="table-wrap"><table><thead><tr>{columns.map((column) => <th key={column}>{column.replace(/([A-Z])/g, " $1")}</th>)}<th></th></tr></thead><tbody>{visible.map((item) => <tr key={item.id} onClick={() => setSelected(item)}>{columns.map((column) => <td key={column}>{column === "status" || column === "result" ? <Badge>{String(item[column] ?? "—")}</Badge> : column === "name" || column === "member" ? <><span className="avatar">{String(item.initials ?? item[column] ?? "GX").slice(0, 2).toUpperCase()}</span><b>{item[column] ?? "—"}</b></> : String(item[column] ?? "—")}</td>)}<td>{screen === "bookings" && <button className="small-action" onClick={(e) => { e.stopPropagation(); mark(item, item.status === "Present" ? "No-show" : "Present"); }}>{item.status === "Present" ? "No-show" : "Check in"}</button>}{screen === "members" && <button className="small-action" onClick={(e) => { e.stopPropagation(); onNavigate("bookings"); }}>Book</button>}</td></tr>)}</tbody></table></div>}</section>{selected && <div className="detail-card card"><button className="icon-btn close-detail" onClick={() => setSelected(null)}>×</button><div className="profile-heading"><span className="avatar large">{String(selected.initials ?? selected.name ?? selected.member ?? "GX").slice(0, 2).toUpperCase()}</span><div><div className="eyebrow">{screen === "members" ? "CLIENT PROFILE" : screen.toUpperCase()}</div><h2>{selected.name ?? selected.member ?? selected.title}</h2><p>{selected.email ?? selected.speciality ?? selected.class ?? selected.event ?? "Connected operational record"}</p></div></div><div className="detail-facts">{Object.entries(selected).filter(([key]) => !["id", "kind", "initials", "createdAt", "updatedAt"].includes(key)).slice(0, 8).map(([key, value]) => <div key={key}><span>{key}</span><b>{String(value)}</b></div>)}</div>{screen === "members" && <div className="linked-note"><Icon name="bookings" color="#0e6e3c" /><span>Bookings, membership access, payments, and attendance for this client stay linked to this profile.</span></div>}</div>}{modal && <FormModal screen={screen} onClose={() => setModal(false)} onSaved={onRefresh} />}</div>;
 }
 
 function TimetablePage({ onNavigate }: { onNavigate: (screen: string) => void }) {
@@ -188,17 +251,17 @@ function TimetablePage({ onNavigate }: { onNavigate: (screen: string) => void })
   const [className, setClassName] = useState("All classes");
   const [day, setDay] = useState(12);
   const sessions = [
-    { day: 12, time: "07:00", end: "08:00", name: "Strength Training", trainer: "Rahul Verma", facility: "GYMX Downtown", booked: 20, capacity: 24, color: "green" },
-    { day: 12, time: "08:30", end: "09:30", name: "Yoga Flow", trainer: "Emily Tran", facility: "Zen Studio", booked: 16, capacity: 18, color: "purple" },
-    { day: 12, time: "10:00", end: "11:00", name: "Pilates", trainer: "Samantha Lee", facility: "GYMX Downtown", booked: 12, capacity: 16, color: "orange" },
-    { day: 13, time: "06:30", end: "07:30", name: "HIIT Workout", trainer: "Jordan Kim", facility: "GYMX Westside", booked: 15, capacity: 20, color: "blue" },
-    { day: 13, time: "09:00", end: "10:00", name: "Zumba Dance", trainer: "Samantha Lee", facility: "GYMX Uptown", booked: 18, capacity: 22, color: "orange" },
-    { day: 14, time: "07:00", end: "08:00", name: "Strength Training", trainer: "Rahul Verma", facility: "GYMX Downtown", booked: 22, capacity: 24, color: "green" },
-    { day: 15, time: "08:30", end: "09:30", name: "Yoga Flow", trainer: "Emily Tran", facility: "Zen Studio", booked: 14, capacity: 18, color: "purple" },
-    { day: 16, time: "18:00", end: "19:00", name: "HIIT Workout", trainer: "Jordan Kim", facility: "GYMX Westside", booked: 19, capacity: 20, color: "blue" },
-    { day: 18, time: "07:00", end: "08:00", name: "Strength Training", trainer: "Rahul Verma", facility: "GYMX Downtown", booked: 17, capacity: 24, color: "green" },
-    { day: 19, time: "10:00", end: "11:00", name: "Pilates", trainer: "Samantha Lee", facility: "GYMX Downtown", booked: 11, capacity: 16, color: "orange" },
-    { day: 21, time: "09:00", end: "10:00", name: "Zumba Dance", trainer: "Samantha Lee", facility: "GYMX Uptown", booked: 20, capacity: 22, color: "orange" },
+    { day: 12, time: "07:00", end: "08:00", name: "Strength Training", trainer: "Rahul Verma", facility: "GYMX Westlands", booked: 20, capacity: 24, color: "green" },
+    { day: 12, time: "08:30", end: "09:30", name: "Yoga Flow", trainer: "Emily Tran", facility: "GYMX Kilimani", booked: 16, capacity: 18, color: "purple" },
+    { day: 12, time: "10:00", end: "11:00", name: "Pilates", trainer: "Samantha Lee", facility: "GYMX Westlands", booked: 12, capacity: 16, color: "orange" },
+    { day: 13, time: "06:30", end: "07:30", name: "HIIT Workout", trainer: "Jordan Kim", facility: "Alpha Fit Harlequins", booked: 15, capacity: 20, color: "blue" },
+    { day: 13, time: "09:00", end: "10:00", name: "Zumba Dance", trainer: "Samantha Lee", facility: "GYMX Kilimani", booked: 18, capacity: 22, color: "orange" },
+    { day: 14, time: "07:00", end: "08:00", name: "Strength Training", trainer: "Rahul Verma", facility: "GYMX Westlands", booked: 22, capacity: 24, color: "green" },
+    { day: 15, time: "08:30", end: "09:30", name: "Yoga Flow", trainer: "Emily Tran", facility: "GYMX Kilimani", booked: 14, capacity: 18, color: "purple" },
+    { day: 16, time: "18:00", end: "19:00", name: "HIIT Workout", trainer: "Jordan Kim", facility: "Alpha Fit Harlequins", booked: 19, capacity: 20, color: "blue" },
+    { day: 18, time: "07:00", end: "08:00", name: "Strength Training", trainer: "Rahul Verma", facility: "GYMX Westlands", booked: 17, capacity: 24, color: "green" },
+    { day: 19, time: "10:00", end: "11:00", name: "Pilates", trainer: "Samantha Lee", facility: "GYMX Westlands", booked: 11, capacity: 16, color: "orange" },
+    { day: 21, time: "09:00", end: "10:00", name: "Zumba Dance", trainer: "Samantha Lee", facility: "GYMX Kilimani", booked: 20, capacity: 22, color: "orange" },
   ];
   const filtered = sessions.filter((session) => (facility === "All facilities" || session.facility === facility) && (trainer === "All trainers" || session.trainer === trainer) && (className === "All classes" || session.name === className));
   const daySessions = filtered.filter((session) => session.day === day);
@@ -206,7 +269,7 @@ function TimetablePage({ onNavigate }: { onNavigate: (screen: string) => void })
   const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
   return <div className="timetable-workspace">
     <div className="timetable-toolbar card">
-      <div className="filter-block"><span>Facility</span><select value={facility} onChange={(e) => setFacility(e.target.value)}><option>All facilities</option><option>GYMX Downtown</option><option>GYMX Uptown</option><option>GYMX Westside</option><option>Zen Studio</option></select></div>
+      <div className="filter-block"><span>Facility</span><select value={facility} onChange={(e) => setFacility(e.target.value)}><option>All facilities</option><option>GYMX Westlands</option><option>GYMX Kilimani</option><option>Alpha Fit Harlequins</option><option>GYMX Kilimani</option></select></div>
       <div className="filter-block"><span>Trainer</span><select value={trainer} onChange={(e) => setTrainer(e.target.value)}><option>All trainers</option><option>Rahul Verma</option><option>Emily Tran</option><option>Jordan Kim</option><option>Samantha Lee</option></select></div>
       <div className="filter-block"><span>Class</span><select value={className} onChange={(e) => setClassName(e.target.value)}><option>All classes</option><option>Strength Training</option><option>Yoga Flow</option><option>HIIT Workout</option><option>Pilates</option><option>Zumba Dance</option></select></div>
       <div className="toolbar-rule" />
@@ -288,7 +351,7 @@ function AuditPage() {
   return <div className="page-stack workflow-page"><div className="workflow-hero card"><div><div className="eyebrow">AUDITABLE OPERATIONS</div><h2>Workflow event history</h2><p>New events auto-refresh every 10 seconds. Staff decisions are preserved alongside the shared record.</p></div><button className="secondary" onClick={reload}>Refresh now</button></div><section className="card audit-card"><WorkflowMessage loading={loading} error={error} />{(data ?? []).map((event) => <div className="audit-row" key={event.id}><div className="audit-mark"><Icon name="workflow" size={15} /></div><div><b>{event.summary}</b><small>{event.eventType} · {event.actor}</small></div><time>{event.createdAt ? new Date(String(event.createdAt)).toLocaleString() : "Just now"}</time></div>)}</section></div>;
 }
 
-function SettingsPage() { const [saved, setSaved] = useState(false); return <div className="settings-grid"><section className="card settings-card"><h2>Gym permissions</h2><p>Control what members can do from the client app.</p>{["Allow online bookings", "Allow membership purchases", "Allow waitlist", "Allow cancellations", "Show trainer contact details"].map((item, i) => <label className="toggle-row" key={item}><span><b>{item}</b><small>{["Members can book scheduled sessions", "Purchase plans without staff help", "Join a waitlist when a class is full", "Cancel before the class starts", "Share the assigned trainer profile"][i]}</small></span><input type="checkbox" defaultChecked={i < 3} /></label>)}<button className="primary" onClick={() => { setSaved(true); setTimeout(() => setSaved(false), 2200); }}>{saved ? "Settings saved" : "Save settings"}</button></section><section className="card settings-card"><h2>Account & integrations</h2><p>Keep the business identity and staff access current.</p>{["Gym profile", "Staff & roles", "Payment provider", "Door access system"].map((item, i) => <div className="integration-row" key={item}><span className="integration-mark">{["GX", "ST", "€", "AC"][i]}</span><div><b>{item}</b><small>{["GYMX · 8 facilities", "4 admins · 12 trainers", "Manual payments enabled", "Connected at 5 facilities"][i]}</small></div><Badge>{i === 2 ? "Setup" : "Connected"}</Badge></div>)}</section></div>; }
+function SettingsPage() { const [saved, setSaved] = useState(false); return <div className="settings-grid"><section className="card settings-card"><h2>Gym permissions</h2><p>Control what members can do from the client app.</p>{["Allow online bookings", "Allow membership purchases", "Allow waitlist", "Allow cancellations", "Show trainer contact details"].map((item, i) => <label className="toggle-row" key={item}><span><b>{item}</b><small>{["Members can book scheduled sessions", "Purchase plans without staff help", "Join a waitlist when a class is full", "Cancel before the class starts", "Share the assigned trainer profile"][i]}</small></span><input type="checkbox" defaultChecked={i < 3} /></label>)}<button className="primary" onClick={() => { setSaved(true); setTimeout(() => setSaved(false), 2200); }}>{saved ? "Settings saved" : "Save settings"}</button></section><section className="card settings-card"><h2>Account & integrations</h2><p>Keep the business identity and staff access current.</p>{["Gym profile", "Staff & roles", "Payment provider", "Door access system"].map((item, i) => <div className="integration-row" key={item}><span className="integration-mark">{["GX", "ST", "KES ", "AC"][i]}</span><div><b>{item}</b><small>{["GYMX · 8 facilities", "4 admins · 12 trainers", "Manual payments enabled", "Connected at 5 facilities"][i]}</small></div><Badge>{i === 2 ? "Setup" : "Connected"}</Badge></div>)}</section></div>; }
 
 function canOpenScreen(role: string, screen: string) {
   if (role === "admin" || role === "manager") return true;
@@ -303,14 +366,14 @@ function canOpenScreen(role: string, screen: string) {
 }
 
 function App() {
-  const [user, setUser] = useState<User | null>(null); const [booting, setBooting] = useState(true); const [screen, setScreen] = useState("dashboard"); const [dashboard, setDashboard] = useState<Dashboard | null>(null); const [refresh, setRefresh] = useState(0); const [search, setSearch] = useState(""); const [error, setError] = useState("");
+  const [user, setUser] = useState<User | null>(null); const [booting, setBooting] = useState(true); const [screen, setScreen] = useState("dashboard"); const [dashboard, setDashboard] = useState<Dashboard | null>(null); const [refresh, setRefresh] = useState(0); const [search, setSearch] = useState(""); const [error, setError] = useState(""); const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { api<{ user: User }>("/auth/me").then((result) => setUser(result.user)).catch(() => {}).finally(() => setBooting(false)); }, []);
   useEffect(() => { if (user) api<Dashboard>("/dashboard").then(setDashboard).catch((err) => setError(err.message)); }, [user, refresh]);
-  const nav = (next: string) => { setScreen(next); setSearch(""); };
+  const nav = (next: string) => { setScreen(next); setSearch(""); setMenuOpen(false); };
   const activeItems = useMemo(() => groups.flatMap(([, items]) => items).filter(([id, label]) => canOpenScreen(user?.role ?? "", id) && `${id} ${label}`.toLowerCase().includes(search.toLowerCase())), [search, user?.role]);
   if (booting) return <div className="loading-page">Loading GYMX…</div>;
   if (!user) return <Login onLogin={(nextUser) => { setScreen("dashboard"); setUser(nextUser); }} />;
-  return <div className="app-shell"><aside className="sidebar"><div className="brand"><Logo /><div><small>ADMIN PORTAL</small></div></div><div className="facility-picker"><Icon name="facilities" size={17} color="#3fbf77" /><div><b>All facilities</b><small>All locations · 8 gyms</small></div><span>⌄</span></div><nav>{groups.map(([group, items]) => { const permitted = items.filter(([id]) => canOpenScreen(user.role, id)); return permitted.length ? <div className="nav-group" key={group}><div className="nav-label">{group}<span>⌄</span></div>{permitted.map(([id, label]) => <button className={screen === id ? "nav-item active" : "nav-item"} key={id} onClick={() => nav(id)}><Icon name={id} size={16} /><span>{label}</span>{id === "bookings" && <em>12</em>}</button>)}</div> : null; })}</nav><div className="sidebar-footer"><span><i />All systems operational</span><button onClick={async () => { await api("/auth/logout", { method: "POST" }); setUser(null); }}>Sign out</button></div></aside><main className="main"><header className="topbar"><div><div className="eyebrow">{titles[screen]?.[0] ?? "GYMX"}</div><h1>{titles[screen]?.[1] ?? "Dashboard"}</h1></div><div className="top-actions"><div className="global-search"><Icon name="analytics" size={15} color="#8b9a92" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search workspaces…" />{search && <div className="search-results">{activeItems.slice(0, 7).map(([id, label]) => <button key={id} onClick={() => nav(id)}><Icon name={id} size={14} />{label}</button>)}</div>}</div><button className="bell"><Icon name="notifications" size={18} /><i /></button><div className="top-divider" /><div className="user-chip"><span>{user.name.slice(0, 2).toUpperCase()}</span><div><b>{user.name}</b><small>{user.role === "admin" ? "Super Admin" : user.role}</small></div></div></div></header><div className="content">{error && <div className="form-error global-error">{error}</div>}{screen === "dashboard" ? <DashboardPage data={dashboard} onNavigate={nav} role={user.role} /> : screen === "frontdesk" ? <FrontDeskPage /> : screen === "applications" ? <ApplicationsPage /> : screen === "coach" ? <CoachPage /> : screen === "programming" ? <ProgrammingPage /> : screen === "cafe" ? <CafePage /> : screen === "audit" ? <AuditPage /> : screen === "settings" ? <SettingsPage /> : screen === "analytics" ? <div className="page-stack"><TrainerModule screen={screen} onNavigate={nav} /><CollectionPage screen="payments" refresh={refresh} onRefresh={() => setRefresh((v) => v + 1)} onNavigate={nav} /></div> : <><TrainerModule screen={screen} onNavigate={nav} />{screen === "timetable" ? <div className="card timetable"><div className="section-head"><div><h2>Today’s sessions</h2><p>Open a roster to connect attendance to each client profile.</p></div><button className="primary" onClick={() => nav("coach")}>Open coach roster</button></div>{["07:00 AM", "08:30 AM", "09:00 AM", "10:00 AM"].map((time, i) => <div className="session-row" key={time}><b>{time}</b><div><strong>{["Strength Training", "Yoga Flow", "Zumba Dance", "Pilates"][i]}</strong><span>{["Rahul Verma · GYMX Downtown", "Emily Tran · Zen Studio", "Samantha Lee · GYMX Uptown", "Samantha Lee · GYMX Downtown"][i]}</span></div><span className="session-count">{[20, 16, 18, 12][i]} booked</span><button className="small-action" onClick={() => nav("coach")}>Open roster</button></div>)}</div> : <CollectionPage screen={screen} refresh={refresh} onRefresh={() => setRefresh((v) => v + 1)} onNavigate={nav} />}</>}</div></main></div>;
+  return <div className="app-shell">{menuOpen && <button className="drawer-backdrop" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}<aside className={menuOpen ? "sidebar open" : "sidebar"}><div className="brand"><Logo /><div><small>STAFF PORTAL</small></div></div><div className="facility-picker"><Icon name="facilities" size={17} color="#3fbf77" /><div><b>Nairobi clubs</b><small>Westlands · Kilimani · Harlequins</small></div><span>⌄</span></div><nav>{groups.map(([group, items]) => { const permitted = items.filter(([id]) => canOpenScreen(user.role, id)); return permitted.length ? <div className="nav-group" key={group}><div className="nav-label">{group}<span>⌄</span></div>{permitted.map(([id, label]) => <button className={screen === id ? "nav-item active" : "nav-item"} key={id} onClick={() => nav(id)}><Icon name={id} size={16} /><span>{label}</span>{id === "bookings" && <em>12</em>}</button>)}</div> : null; })}</nav><div className="sidebar-footer"><span><i />All systems operational</span><button onClick={async () => { await api("/auth/logout", { method: "POST" }); setUser(null); }}>Sign out</button></div></aside><main className="main"><header className="topbar"><button className="menu-btn" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Icon name="dashboard" size={18} /></button><div><div className="eyebrow">{titles[screen]?.[0] ?? "GYMX"}</div><h1>{titles[screen]?.[1] ?? "Dashboard"}</h1></div><div className="top-actions"><div className="global-search"><Icon name="analytics" size={15} color="#8b9a92" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search workspaces…" />{search && <div className="search-results">{activeItems.slice(0, 7).map(([id, label]) => <button key={id} onClick={() => nav(id)}><Icon name={id} size={14} />{label}</button>)}</div>}</div><button className="bell"><Icon name="notifications" size={18} /><i /></button><div className="top-divider" /><div className="user-chip"><span>{user.name.slice(0, 2).toUpperCase()}</span><div><b>{user.name}</b><small>{user.role === "admin" ? "Super Admin" : user.role}</small></div></div></div></header><div className="content">{error && <div className="form-error global-error">{error}</div>}{screen === "dashboard" ? <DashboardPage data={dashboard} onNavigate={nav} role={user.role} /> : screen === "frontdesk" ? <FrontDeskPage /> : screen === "applications" ? <ApplicationsPage /> : screen === "coach" ? <CoachPage /> : screen === "programming" ? <ProgrammingPage /> : screen === "cafe" ? <CafePage /> : screen === "audit" ? <AuditPage /> : screen === "settings" ? <SettingsPage /> : screen === "analytics" ? <div className="page-stack"><TrainerModule screen={screen} onNavigate={nav} /><CollectionPage screen="payments" refresh={refresh} onRefresh={() => setRefresh((v) => v + 1)} onNavigate={nav} /></div> : <><TrainerModule screen={screen} onNavigate={nav} />{screen === "timetable" ? <div className="card timetable"><div className="section-head"><div><h2>Today’s sessions</h2><p>Open a roster to connect attendance to each client profile.</p></div><button className="primary" onClick={() => nav("coach")}>Open coach roster</button></div>{["07:00 AM", "08:30 AM", "09:00 AM", "10:00 AM"].map((time, i) => <div className="session-row" key={time}><b>{time}</b><div><strong>{["Strength Training", "Yoga Flow", "Zumba Dance", "Pilates"][i]}</strong><span>{["Rahul Verma · GYMX Westlands", "Emily Tran · GYMX Kilimani", "Samantha Lee · GYMX Kilimani", "Samantha Lee · GYMX Westlands"][i]}</span></div><span className="session-count">{[20, 16, 18, 12][i]} booked</span><button className="small-action" onClick={() => nav("coach")}>Open roster</button></div>)}</div> : <CollectionPage screen={screen} refresh={refresh} onRefresh={() => setRefresh((v) => v + 1)} onNavigate={nav} />}</>}</div></main></div>;
 }
 
 export default App;

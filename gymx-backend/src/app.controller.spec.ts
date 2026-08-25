@@ -14,9 +14,12 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  describe('healthz', () => {
+    it('returns ok status', () => {
+      expect(appController.health()).toEqual({
+        status: 'ok',
+        service: 'gymx-backend',
+      });
     });
   });
 });
