@@ -1,0 +1,4 @@
+- [Expo icon rendering](expo-icon-rendering.md) — shared mobile icons use SVG paths because native icon-font glyphs fell back to boxes.
+- [Cross-platform confirmations](expo-web-confirmations.md) — use visible in-page confirmations for important member actions across native and web surfaces.
+- [Member sync API generation](member-sync-api-generation.md) — this workspace’s OpenAPI generators need conservative scalar schemas for the member-state contract.
+- [Membership pricing consistency](membership-pricing-consistency.md) — derive class access from the current plan identity and revalidate before booking.

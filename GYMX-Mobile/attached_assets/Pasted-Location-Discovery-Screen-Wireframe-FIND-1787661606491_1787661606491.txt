@@ -1,0 +1,54 @@
+Location Discovery Screen Wireframe
+
++--------------------------------------------------+
+| [<] FIND A LOCATION                  [📍 Map View]|
++--------------------------------------------------+
+|  [🔍 Search city, area, or zip...              ] |
+|                                                  |
+|  NEARBY GYMS (2)                                 |
+|  +--------------------------------------------+  |
+|  | ALPHA FIT - HQ (HARLEQUINS RUGBY CLUB)     |  |
+|  | 📍 Ngong Road, Nairobi (1.2 km away)       |  |
+|  | 🟢 Open Floor: Moderate (45% capacity)     |  |
+|  | [ View Schedule ]    [ Apply Membership ]   |  |
+|  +--------------------------------------------+  |
+|  | ALPHA FIT - EXPRESS (UPPERHILL) [POP-UP]   |  |
+|  | 📍 Upperhill Drive (4.8 km away)           |  |
+|  | 🔴 Open Floor: Busy (85% capacity)         |  |
+|  | [ View Schedule ]    [ Apply Membership ]   |  |
+|  +--------------------------------------------+  |
++--------------------------------------------------+
+Tiered Booking & Checkout Wireframe
+
+When a member or guest taps a class from the Schedule screen (e.g., 10:00 AM Specialty Calisthenics Clinic), render this modal to explicitly display access logic based on user status:
+
++--------------------------------------------------+
+| [X] CLASS DETAILS & ACCESS                       |
++--------------------------------------------------+
+|  SPECIALTY CLINIC: CALISTHENICS & GYMNASTICS     |
+|  📅 Sat, Aug 29 | 🕒 10:00 AM - 12:00 PM         |
+|  👤 Coach: Reese Dunn | 📍 HQ Main Floor        |
++--------------------------------------------------+
+|  SELECT YOUR ACCESS TYPE                         |
+|                                                  |
+|  ( ) VIP Tier Member                              |
+|      • Free (Included in monthly tier)           |
+|                                                  |
+|  (•) Standard Member / Class Pack Holder          |
+|      • Member Discounted Rate: KES 1,000         |
+|                                                  |
+|  ( ) Non-Member / Guest Single Pass               |
+|      • Full Drop-In Rate: KES 2,500              |
++--------------------------------------------------+
+|  PAYMENT METHOD                                  |
+|  [ M-Pesa Express (*8890)                     v ]|
++--------------------------------------------------+
+|  [ CONFIRM & BOOK SLOT (KES 1,000) ]             |
++--------------------------------------------------+
+Complete Pitch Narrative Summary for the Client
+
+Flexible Entry Funnel: Users aren't locked behind a sign-in wall. They pick a nearby gym location first, then choose whether to drop in for a quick session, apply for a full membership, or book specialized coaching.
+
+Dynamic Pricing Engine: The app automatically calculates fees depending on the user's tier (Standard, VIP, or Guest) and class type (Included WOD, Specialty Clinic, or 1-on-1 Physio/Nutrition).
+
+Local Payment Integration: Instant M-Pesa automated billing ensures guests and members can complete transactions in seconds without manual front-desk processing.

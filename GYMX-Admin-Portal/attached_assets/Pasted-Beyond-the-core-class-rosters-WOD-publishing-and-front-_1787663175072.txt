@@ -1,0 +1,51 @@
+Beyond the core class rosters, WOD publishing, and front-desk check-ins, several critical back-office, operational, and financial processes are essential for running a full-scale functional fitness gym like Alpha Fit:
+
+1. Staff Rostering & Shift Management
+
+Automates trainer schedules across all 89 weekly classes and handles shift swaps or substitute coverages.
+
+Shift Scheduling: Managers (Sybren Jansma, Wouter Visser) assign coaches (Elijah Ongeri, Joan Mumbi, Edmund Mujumba) to morning, afternoon, or evening class slots.
+
+Cover Request & Sub Switcher: If a coach falls ill or has a conflict, they request coverage through their app. Once another coach accepts, the schedule updates instantly and notifies booked members.
+
+Payroll & Hour Logging: Tracks completed coaching hours, 1-on-1 personal training sessions, and specialty clinics to auto-calculate monthly payroll.
+
+2. Automated Financial Reconciliation & M-Pesa Auditing
+
+Reconciles mobile money payments directly with client profiles and bank accounts.
+
+M-Pesa Transaction Matching: Automatically maps incoming M-Pesa paybill/till confirmation codes to member accounts, flagging unmatched or failed payments for reception review (Brenda).
+
+Corporate Billing & Invoicing: Generates batch invoices for corporate wellness clients (e.g., customized rugby or corporate packages) with payment tracking.
+
+3. Equipment Inventory & Asset Lifecycle Management
+
+Maintains high-end, custom equipment from the Netherlands.
+
+Asset Tracking & Service Logs: Caretakers (Fredrick, Tyson) scan QR tags on barbells, rowers, and rigs to log maintenance, cable replacements, or safety checks.
+
+Usage Counter: Tracks equipment usage cycles (e.g., ergometer meters logged) to trigger routine preventative servicing before gear breaks.
+
+4. 1-on-1 Services & Specialist Scheduling
+
+Handles non-group appointments that operate outside the standard class timetable.
+
+Physiotherapy & Recovery Booking: Allows on-site physical therapists to manage their appointment calendars, upload patient assessment notes, and track rehab progress.
+
+Nutrition Coaching Desk: Nutritionists manage client meal plans, log body composition updates (InBody/caliper scans), and assign dietary targets.
+
+5. Automated Member Engagement & Churn Prevention
+
+Proactively retains members using behavioral triggers.
+
+Attendance Milestones: Triggers automated badges and congratulations push notifications when members hit 50, 100, or 250 classes.
+
+Automated Risk Alerts: Flags accounts where attendance drops by more than 50% month-over-month, prompting a coach to send a check-in message.
+
+6. Safety, Incident & Emergency Management
+
+Ensures compliance and quick action during emergency situations.
+
+Incident Reporting: Staff log injuries, fainting, or equipment failures with timestamps, photos, and witness statements.
+
+Digital Liability & Emergency Contacts: 1-tap emergency dial button on the coach's screen to contact a member’s emergency phone number or local medical services straight from their roster entry.

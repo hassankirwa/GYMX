@@ -1,0 +1,2 @@
+- [OpenAPI Zod generator compatibility](api-codegen-zod-compatibility.md) — current Orval/Zod versions require conservative primitive schemas to keep generated validators type-safe.
+- [Drizzle constraint naming](drizzle-constraint-naming.md) — name existing PostgreSQL unique constraints explicitly to keep non-interactive schema sync prompt-free.

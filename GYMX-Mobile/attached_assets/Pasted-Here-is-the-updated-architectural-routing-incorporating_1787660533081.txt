@@ -1,0 +1,63 @@
+Here is the updated architectural routing, incorporating the multi-location/gym discovery step and the distinction between standard membership classes, premium/add-on sessions, and drop-ins.
+
+                  +-----------------------------------+
+                  |      ENTRY / LANDING SCREEN       |
+                  +-----------------------------------+
+                                    |
+            +-----------------------+-----------------------+
+            v                                               v
+  [ Continue as Guest ]                           [ Member Sign-In ]
+            |                                               |
+            v                                               v
+  [ Browse Nearby Gyms ]                          [ Select Gym Location ]
+ (e.g., Harlequins Rugby Club)                              |
+            |                                               v
+    +-------+-----------------------+             [ View Dashboard / QR Pass ]
+    |                               |                       |
+    v                               v                       v
+[ Browse Schedule ]       [ Apply for Membership ]    [ View Class Schedule ]
+    |                               |                       |
+    +---------------+               |                       +------------------+
+    |               |               |                       |                  |
+    v               v               v                       v                  v
+(Included      (Specialty /    (Select Plan Tier:      (Standard Class    (Add-On / Premium
+ Session)       Add-On Session) Single, Standard,        Included in        Session e.g.,
+    |               |           Corporate, VIP)          Membership)       Specialty Clinic)
+    v               v               |                       |                  |
+[Single Drop-In  [Pay-Per-Session   v                       v                  v
+ Booking]        Booking]     [Upload ID / KYC]      [1-Tap Instant      [Discounted / Full
+    |               |               |                 Booking]           Add-On Fee Checkout]
+    +-------+-------+               v                       |                  |
+            |             [M-Pesa Auto-Pay Setup]           +--------+---------+
+            v                       |                                |
+  [M-Pesa Express Checkout]         v                                v
+            |                 [Admin Approval /             [Calendar Sync & 
+            v                  Active Digital Pass]          Class Reminder]
+  [Guest QR Code Access Pass]
+Gym Session Terminology & Booking Logic
+
+To clarify the naming conventions for your client pitch:
+
+Included Classes (Standard Membership): Regular daily sessions (e.g., Functional Fitness, HIIT, Bootcamp) that members on standard monthly tiers can book at zero extra cost.
+
+Specialty / Add-On Sessions (Tiered or Extra Fee): Specialized programming—such as 1-on-1 Physiotherapy, intensive Gymnastics Clinics, or advanced Powerlifting workshops.
+
+For Non-Members: Paid at full single-session price.
+
+For Basic Members: Paid at a discounted add-on rate.
+
+For VIP / Higher-Tier Members: Included fully in their monthly plan.
+
+Single Drop-In Pass: A one-time single-class payment for non-members who just want to attend a single session without subscribing.
+
+App UX Strategy for Location & Session Selection
+
+Location Picker Screen: Displays nearby facility options on an interactive map (e.g., "Kenya Harlequins Rugby Club – Ngong Road") with live distance indicators and current floor occupancy stats.
+
+Clear Session Badging on Schedule:
+
+🟢 Included with your plan (1-tap instant book).
+
+🔵 Add-On Session (Shows member discounted price vs. non-member price).
+
+🟡 Drop-In Available (Shows single-class pass rate for guests).

@@ -1,0 +1,55 @@
+Slide-by-Slide Pitch Deck Structure
+
+Slide 1: Title & Vision
+
+Title: Alpha Fit Mobile App – Elevating Community, Performance & Operations
+
+Key Concept: Bridging gym floor high-intensity culture with frictionless digital management.
+
+Slide 2: The Member Experience (UX Flow)
+
+Features: WOD Tracker, 1-Tap Class Booking via Virtuagym, QR Front-Desk Check-in.
+
+Visual: Wireframe of the Home Dashboard showing daily workout preview and quick-book schedule.
+
+Slide 3: Business & Revenue Expansion
+
+Features: M-Pesa automated renewals, Cafe/Bar pre-ordering, custom merchandise store, referral programs.
+
+Visual: Mockup of the Bar & Store screen with instant checkout options.
+
+Slide 4: Operations & Staff Efficiency
+
+Features: Coach management tools, automated waivers, real-time gym occupancy metrics.
+
+Visual: Role-based Coach View displaying class rosters and injury tracking notes.
+
+UI Screen Layout Sketch: "Daily Member Hub"
+
++--------------------------------------------------+
+|  [≡] ALPHA FIT                       [QR Code]   |
++--------------------------------------------------+
+|  WELCOME BACK, ALEX                              |
+|  "Focus on the process, not the result."         |
+|                                                  |
+|  TODAY'S WOD: "NGONG ROAD BURN"                  |
+|  • 5 Rounds: 15 Kettlebell Swings, 400m Run      |
+|  [ View Movement Standards ]                     |
+|                                                  |
+|  YOUR UPCOMING CLASS                             |
+|  +--------------------------------------------+  |
+|  | Functional Fitness w/ Sybren               |  |
+|  | Today @ 5:30 PM | Kenya Harlequins Rugby   |  |
+|  | [ Cancel Slot ]        [ Add to Calendar ] |  |
+|  +--------------------------------------------+  |
+|                                                  |
+|  QUICK ACTIONS                                   |
+|  [ Book Class ]  [ Pre-Order Smoothie ]  [ PRs ] |
+|                                                  |
+|  COMMUNITY HIGHLIGHTS                            |
+|  🏆 Wall of Fame: Member of the Month            |
+|  📢 Saturday Gymnastics Clinic with Reese Dunn   |
++--------------------------------------------------+
+|  [🏠 Home]    [📅 Schedule]    [📊 Progress]   [🛒 Shop] |
++--------------------------------------------------+
+Which specific screen flow or feature module would you like to build out next for the design prototype?

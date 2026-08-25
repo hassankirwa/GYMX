@@ -1,0 +1,82 @@
+import React, { useEffect } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { GymxProvider } from '@/context/GymxContext';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { Feather } from '@expo/vector-icons';
+import { setBaseUrl } from '@workspace/api-client-react';
+
+// Prevent the splash screen from auto-hiding before asset loading is complete.
+SplashScreen.preventAutoHideAsync();
+setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
+
+const queryClient = new QueryClient();
+function RootLayoutNav() {
+  return (
+    <Stack screenOptions={{ headerShown: false, headerBackTitle: 'Back' }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="welcome" options={{ headerShown: false }} />
+      <Stack.Screen name="locations" options={{ headerShown: false }} />
+      <Stack.Screen name="schedule" />
+      <Stack.Screen name="club/[id]" />
+      <Stack.Screen name="class/[id]" />
+      <Stack.Screen name="store" />
+      <Stack.Screen name="passes" />
+      <Stack.Screen name="membership" />
+      <Stack.Screen name="access" />
+      <Stack.Screen name="rewards" />
+      <Stack.Screen name="progress" />
+      <Stack.Screen name="join" />
+      <Stack.Screen name="trainers" />
+      <Stack.Screen name="trainer/[id]" />
+      <Stack.Screen name="checkout" />
+      <Stack.Screen name="programs" />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Feather: Feather.font,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) return null;
+
+  return (
+    <SafeAreaProvider>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <GymxProvider>
+            <GestureHandlerRootView>
+              <KeyboardProvider>
+                <RootLayoutNav />
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </GymxProvider>
+        </QueryClientProvider>
+      </ErrorBoundary>
+    </SafeAreaProvider>
+  );
+}

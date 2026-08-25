@@ -1,0 +1,71 @@
+To complete the client proposal, connect the customer app with the Admin & Coach Management App (or web portal). Every action a customer takes triggers a corresponding workflow for gym staff like Sybren Jansma, Wouter Visser, or receptionists like Brenda.
+
+Customer-to-Staff Workflow Architecture
+
++---------------------------+        REAL-TIME SIGNAL        +---------------------------+
+|    CUSTOMER APP ACTION    |  ===========================>  |   STAFF / ADMIN DASHBOARD  |
++---------------------------+                                +---------------------------+
+| • Applies for Membership  | ---> Instant KYC Verification  | • Admin approves/rejects  |
+| • Books Class / Pay Drop-In| ---> Roster Auto-Population   | • Coach sees updated list |
+| • Scans Front-Desk QR     | ---> Access Gate / Hardware    | • Reception sees live log |
+| • Pre-orders Smoothie     | ---> Kitchen / Bar Ticket      | • Barista gets order queue|
+| • Logs Injury / Health Note| ---> Coach Roster Safety Alert| • Coach sees banner icon  |
++---------------------------+                                +---------------------------+
+1. Reception & Front-Desk Kiosk (Admin View)
+
+Used primarily by reception staff at the Kenya Harlequins Rugby Club facility to manage daily check-ins and member verification.
+
++-----------------------------------------------------------------------+
+| ALPHA FIT ADMIN | FRONT-DESK CHECK-IN           [ 🟢 Gate Status: ONLINE ]|
++-----------------------------------------------------------------------+
+|  [ 📷 SCAN MEMBER QR CODE ]  or Search: [ Enter Name/ID...          ]  |
+|                                                                       |
+|  LIVE ENTRY FEED (TODAY)                                              |
+|  +-----------------------------------------------------------------+  |
+|  | 05:28 PM | Alex Kiprop (#AF-8942)   | Unlimited Tier  | 🟢 ALLOWED  |  |
+|  | 05:25 PM | Sarah O. (#AF-3102)      | Drop-In (Paid)  | 🟢 ALLOWED  |  |
+|  | 05:12 PM | John D. (#AF-9011)       | Expired M-Pesa  | 🔴 DENIED   |  |
+|  +-----------------------------------------------------------------+  |
+|                                                                       |
+|  QUICK ACTIONS                                                        |
+|  [ Manual Check-In ]  [ Over-the-Counter M-Pesa ]  [ Issue Temp Pass ]|
++-----------------------------------------------------------------------+
+2. Coach Class Roster & Safety View (Coach View)
+
+Designed for mobile or tablet use on the gym floor so trainers like Elijah Ongeri or Joan Mumbi can manage classes in real time.
+
++-----------------------------------------------------------------------+
+| COACH VIEW | CLASS: FUNCTIONAL FITNESS (05:30 PM)    [ 18 / 20 Booked ]|
++-----------------------------------------------------------------------+
+|  CAPACITY METRICS                                                     |
+|  • Members: 15  • Drop-Ins: 2  • Add-On Passes: 1                     |
+|                                                                       |
+|  ATTENDANCE ROSTER                                                    |
+|  +-----------------------------------------------------------------+  |
+|  | [✓] Alex Kiprop    | Unlimited Tier | ⚠️ INJURY: Right Shoulder  |  |
+|  | [✓] Mercy W.       | 10-Class Pack  | 🆕 FIRST CLASS (Intro)    |  |
+|  | [ ] David K.       | Guest Drop-In  | 💳 Paid via M-Pesa        |  |
+|  +-----------------------------------------------------------------+  |
+|                                                                       |
+|  COACH ACTIONS                                                        |
+|  [ Mark All Present ]  [ Log Workout Benchmark PRs ]  [ Broadcast WOD ]|
++-----------------------------------------------------------------------+
+3. Bar & Cafe Order Queue (Kitchen View)
+
+Connected directly to the customer's in-app smoothie and snack pre-order feature.
+
++-----------------------------------------------------------------------+
+| BARISTA DASHBOARD | ACTIVE ORDERS                                      |
++-----------------------------------------------------------------------+
+|  ORDER #104 | 05:45 PM Pickup (Post-HIIT)                             |
+|  • 1x Whey Protein Smoothie (Peanut Butter + Banana)                  |
+|  • Customer: Sarah O. (Paid via In-App M-Pesa)                        |
+|  [ Mark as Preparing ] ----> [ Ready for Pickup (Sends Push Notification) ]
++-----------------------------------------------------------------------+
+4. Core Staff & Admin Capability Overview
+
+WOD & Content Publishing: Head coaches upload daily programming, movement standard videos, and scaling options, which immediately populate on all customer home screens.
+
+Membership Approval & KYC: Reception or management reviews incoming membership requests, verifies uploaded corporate documentation, and approves automated M-Pesa recurring billing mandates.
+
+Client Safety & Injury Alerts: When a member logs a health note (e.g., lower back injury), an automated badge flags their profile on the coach's class roster, prompting scaled exercise alternatives during Functional Fitness or Powerlifting sessions.
